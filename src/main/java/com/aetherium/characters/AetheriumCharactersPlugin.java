@@ -529,8 +529,40 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
             sound = org.bukkit.Sound.ENTITY_ILLUSIONER_CAST_SPELL; debuff = PotionEffectType.BLINDNESS;
         }
 
-        int count = stage.equals("tecnica_suprema") ? 65 : stage.equals("ruptura") ? 42 : 26;
-        double spread = stage.equals("tecnica_suprema") ? .85 : .45;
+        int count = switch (stage) {
+            case "cataclismo" -> 110;
+            case "dominio" -> 78;
+            case "explosion" -> 64;
+            case "canalizacion" -> 42;
+            default -> 26;
+        };
+        double spread = switch (stage) {
+            case "cataclismo" -> 1.45;
+            case "dominio" -> 1.1;
+            case "explosion" -> .95;
+            case "canalizacion" -> .65;
+            default -> .45;
+        };
+        if (stage.equals("canalizacion")) {
+            for (int ring = 0; ring < 3; ring++) {
+                double radius = .35 + ring * .25;
+                for (int point = 0; point < 18; point++) {
+                    double angle = (Math.PI * 2 * point / 18.0) + ring;
+                    org.bukkit.Location orbit = player.getLocation().add(Math.cos(angle) * radius, .35 + ring * .35, Math.sin(angle) * radius);
+                    player.getWorld().spawnParticle(secondary, orbit, 2, .04, .04, .04, .01);
+                }
+            }
+        }
+        if (stage.equals("dominio") || stage.equals("cataclismo")) {
+            org.bukkit.Location caster = player.getLocation();
+            int points = stage.equals("cataclismo") ? 72 : 48;
+            double radius = stage.equals("cataclismo") ? 5.0 : 3.2;
+            for (int point = 0; point < points; point++) {
+                double angle = Math.PI * 2 * point / points;
+                org.bukkit.Location ringPoint = caster.clone().add(Math.cos(angle) * radius, .12, Math.sin(angle) * radius);
+                player.getWorld().spawnParticle(secondary, ringPoint, 2, .08, .05, .08, .01);
+            }
+        }
         for (double t = 0; t < 1.0; t += .055) {
             org.bukkit.Location point = start.clone().add(direction.clone().multiply(t * start.distance(target.getEyeLocation())));
             player.getWorld().spawnParticle(primary, point, 2, spread * .18, spread * .18, spread * .18, .015);
@@ -539,13 +571,27 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         target.getWorld().spawnParticle(primary, impact, count, spread, spread, spread, .12);
         target.getWorld().spawnParticle(secondary, impact, Math.max(12, count / 2), spread * .7, spread * .8, spread * .7, .08);
         target.getWorld().playSound(impact, sound, 1f, stage.equals("tecnica_suprema") ? .65f : 1.1f);
-        double damage = stage.equals("tecnica_suprema") ? 13 : stage.equals("ruptura") ? 10 : 7;
-        target.damage(damage, player);
+        double damage = switch (stage) {
+            case "cataclismo" -> 18;
+            case "dominio" -> 10;
+            case "explosion" -> 12;
+            case "canalizacion" -> 8;
+            default -> 7;
+        };
+        if (stage.equals("explosion") || stage.equals("dominio") || stage.equals("cataclismo")) {
+            double radius = stage.equals("cataclismo") ? 6.0 : stage.equals("dominio") ? 4.0 : 3.0;
+            for (org.bukkit.entity.Entity entity : target.getNearbyEntities(radius, radius, radius)) {
+                if (entity instanceof LivingEntity victim && !(victim instanceof Player)) victim.damage(damage * .65, player);
+            }
+            target.damage(damage, player);
+        } else {
+            target.damage(damage, player);
+        }
         if (debuff == PotionEffectType.FIRE_RESISTANCE) target.setFireTicks(80);
         else if (debuff == PotionEffectType.WITHER) target.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 60, 0, true, true, true));
         else if (debuff == PotionEffectType.GLOWING) target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 100, 0, true, true, true));
         else target.addPotionEffect(new PotionEffect(debuff, 60, stage.equals("tecnica_suprema") ? 1 : 0, true, true, true));
-        if (stage.equals("tecnica_suprema")) {
+        if (stage.equals("cataclismo") || stage.equals("tecnica_suprema")) {
             player.getWorld().spawnParticle(org.bukkit.Particle.FLASH, impact, 1, 0, 0, 0, 0);
             player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 60, 0, true, false, true));
         }
@@ -597,6 +643,11 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
     }
 
     private String skillStage(String skillId) {
+        if (skillId.endsWith("_proyectil_arcano")) return "proyectil";
+        if (skillId.endsWith("_canalizacion")) return "canalizacion";
+        if (skillId.endsWith("_explosion_elemental")) return "explosion";
+        if (skillId.endsWith("_dominio_arcano")) return "dominio";
+        if (skillId.endsWith("_cataclismo")) return "cataclismo";
         if (skillId.endsWith("_guardia")) return "guardia";
         if (skillId.endsWith("_contraataque")) return "contraataque";
         if (skillId.endsWith("_ruptura")) return "ruptura";
