@@ -1,5 +1,5 @@
 name: AETHERIUM-CHARACTERS
-version: 0.4.1
+version: 0.4.2
 main: com.aetherium.characters.AetheriumCharactersPlugin
 api-version: '1.21'
 author: AETHERIUM
