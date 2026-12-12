@@ -899,33 +899,3 @@ entries:
     description: "Especialista vástago del vacío con técnicas y progresión propias."
     active: "Vástago del vacío: Técnica principal"
     passive: "Disciplina de Vástago del vacío"
-  - id: ingeniero
-    name: "Ingeniero"
-    category: "Oficio y utilidad"
-    description: "Especialista ingeniero con técnicas y progresión propias."
-    active: "Ingeniero: Técnica principal"
-    passive: "Disciplina de Ingeniero"
-  - id: albanil
-    name: "Albañil"
-    category: "Oficio y utilidad"
-    description: "Especialista albañil con técnicas y progresión propias."
-    active: "Albañil: Técnica principal"
-    passive: "Disciplina de Albañil"
-  - id: sastre
-    name: "Sastre"
-    category: "Oficio y utilidad"
-    description: "Especialista sastre con técnicas y progresión propias."
-    active: "Sastre: Técnica principal"
-    passive: "Disciplina de Sastre"
-  - id: almacenero
-    name: "Almacenero"
-    category: "Oficio y utilidad"
-    description: "Especialista almacenero con técnicas y progresión propias."
-    active: "Almacenero: Técnica principal"
-    passive: "Disciplina de Almacenero"
-  - id: navegante
-    name: "Navegante"
-    category: "Oficio y utilidad"
-    description: "Especialista navegante con técnicas y progresión propias."
-    active: "Navegante: Técnica principal"
-    passive: "Disciplina de Navegante"
