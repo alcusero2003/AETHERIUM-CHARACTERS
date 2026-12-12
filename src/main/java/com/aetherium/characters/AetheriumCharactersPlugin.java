@@ -233,8 +233,9 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
             boolean healed = false;
             for (org.bukkit.entity.Entity entity : player.getNearbyEntities(6, 4, 6)) if (entity instanceof Player ally) {
                 double max = ally.getAttribute(Attribute.MAX_HEALTH).getValue();
-                if (ally.getHealth() < max) { ally.setHealth(Math.min(max, ally.getHealth() + 6.0)); healed = true; }
+                if (ally.getHealth() < max) ally.setHealth(Math.min(max, ally.getHealth() + 6.0));
                 ally.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100, 0, true, false, true));
+                healed = true;
             }
             double max = player.getAttribute(Attribute.MAX_HEALTH).getValue();
             if (player.getHealth() < max) { player.setHealth(Math.min(max, player.getHealth() + 6.0)); healed = true; }
