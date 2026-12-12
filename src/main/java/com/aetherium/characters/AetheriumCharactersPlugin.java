@@ -121,7 +121,14 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
     @Override public boolean setClass(UUID uuid, String classId) {
         String id = normalize(classId);
         if (!classes.containsKey(id)) return false;
-        profiles.set("players." + uuid + ".class", id);
+        String root = "players." + uuid;
+        String previousClass = profiles.getString(root + ".class", "");
+        if (!id.equals(previousClass)) {
+            // Las ranuras y la especialización pertenecen a la clase anterior.
+            profiles.set(root + ".skill_slots", null);
+            profiles.set(root + ".specialization", null);
+        }
+        profiles.set(root + ".class", id);
         saveProfiles();
         return true;
     }
@@ -448,6 +455,8 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         if (type.contains("magia")) return executeMagicSkill(player, classId, id);
         if (type.contains("sagradas") || type.contains("apoyo")) return executeHolySkill(player, id);
         if (type.contains("invocación") || type.contains("control")) return executeControlSkill(player, id);
+        if (type.contains("híbridas")) return executeHybridSkill(player, classId, id);
+        if (type.contains("especiales") || type.contains("legendarias")) return executeLegendarySkill(player, classId, id);
         if (type.contains("oficio") || type.contains("utilidad")) {
             player.getWorld().spawnParticle(org.bukkit.Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1, 0), 18, .6, .8, .6, .02);
             player.getWorld().playSound(player.getLocation(), org.bukkit.Sound.BLOCK_BEACON_POWER_SELECT, .8f, 1.4f);
@@ -458,6 +467,80 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         player.getWorld().spawnParticle(org.bukkit.Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1, 0), 30, .7, 1, .7, .1);
         player.getWorld().playSound(player.getLocation(), org.bukkit.Sound.ITEM_TOTEM_USE, .7f, 1.2f);
         player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 100, 0, true, false, true));
+        return true;
+    }
+
+    /**
+     * Las clases híbridas combinan desplazamiento físico y daño arcano.
+     * El efecto se ejecuta en el servidor y solo utiliza partículas vanilla.
+     */
+    private boolean executeHybridSkill(Player player, String classId, String skillId) {
+        LivingEntity target = nearestTarget(player, 12);
+        if (target == null) return false;
+        String stage = skillStage(skillId);
+        org.bukkit.Location start = player.getEyeLocation();
+        org.bukkit.Location end = target.getLocation().add(0, 1, 0);
+        org.bukkit.util.Vector direction = end.toVector().subtract(start.toVector());
+        double distance = direction.length();
+        if (distance > 0.001) direction.normalize();
+        for (double travelled = 0; travelled < distance; travelled += 0.65) {
+            org.bukkit.Location point = start.clone().add(direction.clone().multiply(travelled));
+            player.getWorld().spawnParticle(org.bukkit.Particle.SWEEP_ATTACK, point, 1, .025, .025, .025, 0);
+            player.getWorld().spawnParticle(org.bukkit.Particle.ENCHANT, point, 2, .04, .04, .04, .01);
+        }
+        double damage = switch (stage) {
+            case "guardia" -> 4.0;
+            case "contraataque" -> 7.0;
+            case "ruptura" -> 10.0;
+            case "tecnica_suprema" -> 14.0;
+            default -> 5.0;
+        };
+        target.damage(damage, player);
+        target.getWorld().spawnParticle(org.bukkit.Particle.END_ROD, end, stage.equals("tecnica_suprema") ? 48 : 22, .55, .65, .55, .08);
+        target.getWorld().spawnParticle(org.bukkit.Particle.CRIT, end, stage.equals("tecnica_suprema") ? 32 : 12, .35, .45, .35, .12);
+        target.getWorld().playSound(end, org.bukkit.Sound.ENTITY_EVOKER_CAST_SPELL, .9f, stage.equals("tecnica_suprema") ? .65f : 1.15f);
+        if (stage.equals("ruptura") || stage.equals("tecnica_suprema")) {
+            target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 50, 1, true, false, true));
+        }
+        if (classId.contains("paladin") || classId.contains("guardian") || classId.contains("templario")) {
+            player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 50, 0, true, false, true));
+        } else {
+            player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 35, 0, true, false, true));
+        }
+        return true;
+    }
+
+    /**
+     * Las clases especiales/legendarias concentran su técnica en un impacto
+     * de área moderado; no caen en el efecto genérico de resistencia.
+     */
+    private boolean executeLegendarySkill(Player player, String classId, String skillId) {
+        LivingEntity target = nearestTarget(player, 20);
+        if (target == null) return false;
+        String stage = skillStage(skillId);
+        int radius = stage.equals("tecnica_suprema") ? 6 : stage.equals("ruptura") ? 4 : 3;
+        double damage = switch (stage) {
+            case "guardia" -> 4.0;
+            case "contraataque" -> 7.0;
+            case "ruptura" -> 10.0;
+            case "tecnica_suprema" -> 13.0;
+            default -> 6.0;
+        };
+        org.bukkit.Location center = target.getLocation().add(0, 1, 0);
+        java.util.Set<UUID> hit = new java.util.HashSet<>();
+        hit.add(target.getUniqueId());
+        target.damage(damage, player);
+        for (org.bukkit.entity.Entity entity : target.getNearbyEntities(radius, radius, radius)) {
+            if (!(entity instanceof LivingEntity living) || entity instanceof Player || living.equals(player)) continue;
+            if (hit.add(living.getUniqueId())) living.damage(damage * .65, player);
+        }
+        int particles = stage.equals("tecnica_suprema") ? 70 : 36;
+        player.getWorld().spawnParticle(org.bukkit.Particle.DRAGON_BREATH, center, particles, radius * .35, .45, radius * .35, .035);
+        player.getWorld().spawnParticle(org.bukkit.Particle.TOTEM_OF_UNDYING, center, particles / 2, radius * .3, .5, radius * .3, .08);
+        player.getWorld().playSound(center, org.bukkit.Sound.ENTITY_ENDER_DRAGON_GROWL, .55f, stage.equals("tecnica_suprema") ? .75f : 1.15f);
+        if (stage.equals("ruptura") || stage.equals("tecnica_suprema")) {
+            target.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 60, 0, true, false, true));
+        }
         return true;
     }
 
