@@ -1,5 +1,5 @@
 name: AETHERIUM-CHARACTERS
-version: 0.1.0
+version: 0.2.0
 main: com.aetherium.characters.AetheriumCharactersPlugin
 api-version: '1.21'
 author: AETHERIUM
@@ -16,7 +16,7 @@ commands:
     usage: /personaje
   habilidad:
     description: Consulta y activa la habilidad de tu clase.
-    usage: /habilidad [info|arbol|ranuras|especializar <id>|asignar <1-9> <id>|usar <1-9>]
+    usage: /habilidad [info|menu|arbol|ranuras|especializar <id>|asignar <1-9> <id>|usar <1-9>]
 permissions:
   aetherium.characters.admin:
     default: op
