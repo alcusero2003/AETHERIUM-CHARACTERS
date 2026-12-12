@@ -512,7 +512,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
             primary = org.bukkit.Particle.ELECTRIC_SPARK; secondary = org.bukkit.Particle.CRIT;
             sound = org.bukkit.Sound.ENTITY_LIGHTNING_BOLT_THUNDER; debuff = PotionEffectType.SLOWNESS;
         } else if (id.contains("geo") || id.contains("tierra")) {
-            primary = org.bukkit.Particle.BLOCK; secondary = org.bukkit.Particle.CLOUD;
+            primary = org.bukkit.Particle.CLOUD; secondary = org.bukkit.Particle.CRIT;
             sound = org.bukkit.Sound.BLOCK_STONE_BREAK; debuff = PotionEffectType.SLOWNESS;
         } else if (id.contains("nigro") || id.contains("brujo") || id.contains("oscuro")) {
             primary = org.bukkit.Particle.SOUL_FIRE_FLAME; secondary = org.bukkit.Particle.DRAGON_BREATH;
