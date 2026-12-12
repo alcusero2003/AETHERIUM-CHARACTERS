@@ -318,27 +318,32 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         if (tree == null) return;
         int level = profiles.getInt("players." + player.getUniqueId() + ".class_level", 1);
         StringBuilder json = new StringBuilder();
-        json.append("{\\"classId\\":\\"").append(jsonEscape(classId)).append("\\",");
-        json.append("\\"className\\":\\"").append(jsonEscape(display(classes, classId))).append("\\",");
-        json.append("\\"level\\":").append(level).append(",\\"skills\\":[");
+        json.append('{').append('"').append("classId").append('"').append(':').append('"')
+                .append(jsonEscape(classId)).append('"').append(',');
+        json.append('"').append("className").append('"').append(':').append('"')
+                .append(jsonEscape(display(classes, classId))).append('"').append(',');
+        json.append('"').append("level").append('"').append(':').append(level).append(',');
+        json.append('"').append("skills").append('"').append(':').append('[');
         List<Map<?, ?>> skills = tree.getMapList("skills");
         for (int i = 0; i < skills.size(); i++) {
             Map<?, ?> skill = skills.get(i);
             if (i > 0) json.append(',');
-            json.append("{\\"id\\":\\"").append(jsonEscape(String.valueOf(skill.get("id")))).append("\\",");
-            json.append("\\"name\\":\\"").append(jsonEscape(String.valueOf(skill.get("name")))).append("\\",");
-            json.append("\\"description\\":\\"").append(jsonEscape(String.valueOf(skill.get("description")))).append("\\",");
-            json.append("\\"unlockLevel\\":").append(skill.get("unlock_level")).append(',');
-            json.append("\\"energyCost\\":").append(skill.get("energy_cost")).append(',');
-            json.append("\\"cooldown\\":").append(skill.get("cooldown_seconds")).append('}');
+            json.append('{')
+                    .append('"').append("id").append('"').append(':').append('"').append(jsonEscape(String.valueOf(skill.get("id")))).append('"').append(',')
+                    .append('"').append("name").append('"').append(':').append('"').append(jsonEscape(String.valueOf(skill.get("name")))).append('"').append(',')
+                    .append('"').append("description").append('"').append(':').append('"').append(jsonEscape(String.valueOf(skill.get("description")))).append('"').append(',')
+                    .append('"').append("unlockLevel").append('"').append(':').append(skill.get("unlock_level")).append(',')
+                    .append('"').append("energyCost").append('"').append(':').append(skill.get("energy_cost")).append(',')
+                    .append('"').append("cooldown").append('"').append(':').append(skill.get("cooldown_seconds"))
+                    .append('}');
         }
-        json.append("],\\"slots\\":{");
+        json.append(']').append(',').append('"').append("slots").append('"').append(':').append('{');
         for (int slot = 1; slot <= 9; slot++) {
             if (slot > 1) json.append(',');
             String skillId = profiles.getString("players." + player.getUniqueId() + ".skill_slots." + slot, "");
-            json.append("\\"").append(slot).append("\\":\\"").append(jsonEscape(skillId)).append("\\"");
+            json.append('"').append(slot).append('"').append(':').append('"').append(jsonEscape(skillId)).append('"');
         }
-        json.append("}}");
+        json.append('}').append('}');
         byte[] payload = json.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
         try {
             java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
@@ -356,8 +361,16 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
     }
 
     private String jsonEscape(String value) {
-        return value.replace("\\\\", "\\\\\\\\").replace("\\"", "\\\\\"")
-                .replace("\\n", "\\\\n").replace("\\r", "\\\\r");
+        StringBuilder escaped = new StringBuilder();
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (c == '\\') escaped.append("\\\\");
+            else if (c == '"') escaped.append("\\\"");
+            else if (c == '\n') escaped.append("\\n");
+            else if (c == '\r') escaped.append("\\r");
+            else escaped.append(c);
+        }
+        return escaped.toString();
     }
 
     private void showSkillSlots(Player player) {
