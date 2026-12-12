@@ -10,6 +10,11 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.NamespacedKey;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -30,6 +35,11 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         loadCatalog("classes.yml", classes);
         profilesFile = new File(getDataFolder(), "players.yml");
         profiles = YamlConfiguration.loadConfiguration(profilesFile);
+        Bukkit.getPluginManager().registerEvents(new org.bukkit.event.Listener() {
+            @org.bukkit.event.EventHandler public void onJoin(PlayerJoinEvent event) {
+                Bukkit.getScheduler().runTask(AetheriumCharactersPlugin.this, () -> applyRaceBonuses(event.getPlayer()));
+            }
+        }, this);
         Bukkit.getServicesManager().register(CharactersProvider.class, this, this, ServicePriority.Normal);
         getLogger().info("AETHERIUM-CHARACTERS activo: " + races.size() + " razas y " + classes.size() + " clases.");
     }
@@ -63,6 +73,8 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         if (!races.containsKey(id)) return false;
         profiles.set("players." + uuid + ".race", id);
         saveProfiles();
+        Player online = Bukkit.getPlayer(uuid);
+        if (online != null) applyRaceBonuses(online);
         return true;
     }
 
@@ -72,6 +84,50 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         profiles.set("players." + uuid + ".class", id);
         saveProfiles();
         return true;
+    }
+
+    private void applyRaceBonuses(Player player) {
+        AttributeInstance health = player.getAttribute(Attribute.MAX_HEALTH);
+        AttributeInstance damage = player.getAttribute(Attribute.ATTACK_DAMAGE);
+        AttributeInstance speed = player.getAttribute(Attribute.MOVEMENT_SPEED);
+        AttributeInstance armor = player.getAttribute(Attribute.ARMOR);
+        if (health == null || damage == null || speed == null || armor == null) return;
+
+        NamespacedKey healthKey = new NamespacedKey(this, "race_health");
+        NamespacedKey damageKey = new NamespacedKey(this, "race_damage");
+        NamespacedKey speedKey = new NamespacedKey(this, "race_speed");
+        NamespacedKey armorKey = new NamespacedKey(this, "race_armor");
+        removeModifier(health, healthKey); removeModifier(damage, damageKey);
+        removeModifier(speed, speedKey); removeModifier(armor, armorKey);
+
+        String raceId = getProfile(player.getUniqueId()).map(CharacterProfile::raceId).orElse("");
+        ConfigurationSection race = races.get(raceId);
+        if (race == null) return;
+        String bonus = race.getString("bonus", "").toLowerCase(Locale.ROOT);
+        double hp = 0, atk = 0, move = 0, def = 0;
+        switch (bonus) {
+            case "vitalidad" -> hp = 2.0;
+            case "agilidad" -> move = 0.02;
+            case "afinidad_magica" -> atk = 0.5;
+            case "resistencia" -> def = 1.0;
+            case "percepcion" -> { move = 0.01; atk = 0.25; }
+            default -> { }
+        }
+        addModifier(health, healthKey, hp);
+        addModifier(damage, damageKey, atk);
+        addModifier(speed, speedKey, move);
+        addModifier(armor, armorKey, def);
+        player.setHealth(Math.min(player.getHealth(), health.getValue()));
+    }
+
+    private void removeModifier(AttributeInstance attribute, NamespacedKey key) {
+        attribute.getModifiers().stream().filter(modifier -> modifier.getKey().equals(key))
+                .toList().forEach(attribute::removeModifier);
+    }
+
+    private void addModifier(AttributeInstance attribute, NamespacedKey key, double amount) {
+        if (amount == 0) return;
+        attribute.addModifier(new AttributeModifier(key, amount, AttributeModifier.Operation.ADD_NUMBER));
     }
 
     private String normalize(String id) { return id.toLowerCase(Locale.ROOT).replace(' ', '_'); }
