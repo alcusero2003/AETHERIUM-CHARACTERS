@@ -69,6 +69,13 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
             }
         }, this);
         Bukkit.getMessenger().registerOutgoingPluginChannel(this, "aetherium:characters_menu");
+        Bukkit.getMessenger().registerOutgoingPluginChannel(this, "aetherium:character_profile");
+        Bukkit.getMessenger().registerOutgoingPluginChannel(this, "aetherium:character_races");
+        Bukkit.getMessenger().registerOutgoingPluginChannel(this, "aetherium:character_classes");
+        Bukkit.getMessenger().registerIncomingPluginChannel(this, "aetherium:character_request",
+                (channel, player, message) -> sendCharacterData(player));
+        Bukkit.getMessenger().registerIncomingPluginChannel(this, "aetherium:character_select",
+                (channel, player, message) -> handleCharacterSelection(player, decodePluginString(message)));
         Bukkit.getMessenger().registerIncomingPluginChannel(this, "aetherium:characters_skill", (channel, player, message) -> {
             if (!channel.equals("aetherium:characters_skill") || message.length != 1) return;
             int slot = message[0] & 0xFF;
@@ -1136,6 +1143,109 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         sender.sendMessage(ChatColor.YELLOW + "Clase: " + (p.classId().isBlank() ? "Sin elegir" : display(classes, p.classId())));
         sender.sendMessage(ChatColor.GRAY + "Rango de aventurero, clan y divinidad se gestionan por separado.");
         return true;
+    }
+
+
+    private void handleCharacterSelection(Player player, String request) {
+        if (request == null || !player.hasPermission("aetherium.characters.select")) {
+            player.sendMessage(ChatColor.RED + "No tienes permiso para cambiar tu personaje.");
+            sendCharacterData(player);
+            return;
+        }
+        String[] parts = request.split(":", 2);
+        if (parts.length != 2) return;
+        boolean changed = switch (parts[0]) {
+            case "race" -> setRace(player.getUniqueId(), parts[1]);
+            case "class" -> setClass(player.getUniqueId(), parts[1]);
+            default -> false;
+        };
+        player.sendMessage(changed ? ChatColor.GREEN + "Tu selección de AETHERIUM se actualizó."
+                : ChatColor.RED + "La opción solicitada no existe.");
+        sendCharacterData(player);
+    }
+
+    private String decodePluginString(byte[] bytes) {
+        try {
+            int[] offset = {0};
+            int length = 0, position = 0, part;
+            do {
+                if (offset[0] >= bytes.length || position > 21) return "";
+                part = bytes[offset[0]++] & 0x7F;
+                length |= part << position;
+                position += 7;
+            } while ((bytes[offset[0] - 1] & 0x80) != 0);
+            if (length < 0 || length > bytes.length - offset[0]) return "";
+            return new String(bytes, offset[0], length, java.nio.charset.StandardCharsets.UTF_8);
+        } catch (RuntimeException ex) {
+            return "";
+        }
+    }
+
+    private void sendCharacterData(Player player) {
+        String root = "players." + player.getUniqueId();
+        CharacterProfile profile = getProfile(player.getUniqueId())
+                .orElse(new CharacterProfile(player.getUniqueId(), "", ""));
+        ConfigurationSection race = races.get(profile.raceId());
+        ConfigurationSection clazz = classes.get(profile.classId());
+        StringBuilder data = new StringBuilder("{");
+        appendJson(data, "playerName", player.getName()).append(',');
+        appendJson(data, "raceId", profile.raceId()).append(',');
+        appendJson(data, "raceName", race == null ? "Sin elegir" : race.getString("name", profile.raceId())).append(',');
+        appendJson(data, "raceDescription", race == null ? "Todavía no has elegido una raza." : race.getString("description", "")).append(',');
+        appendJson(data, "raceBonus", race == null ? "—" : race.getString("bonus", "—")).append(',');
+        appendJson(data, "racePassive", race == null ? "—" : race.getString("passive", "—")).append(',');
+        appendJson(data, "classId", profile.classId()).append(',');
+        appendJson(data, "className", clazz == null ? "Sin elegir" : clazz.getString("name", profile.classId())).append(',');
+        appendJson(data, "classCategory", clazz == null ? "—" : clazz.getString("category", "—")).append(',');
+        appendJson(data, "classDescription", clazz == null ? "Todavía no has elegido una clase." : clazz.getString("description", "")).append(',');
+        appendJson(data, "classActive", clazz == null ? "—" : clazz.getString("active", "—")).append(',');
+        appendJson(data, "classPassive", clazz == null ? "—" : clazz.getString("passive", "—")).append(',');
+        data.append("\"classLevel\":").append(profiles.getInt(root + ".class_level", 1)).append(',');
+        data.append("\"classXp\":").append(profiles.getInt(root + ".class_xp", 0)).append(',');
+        data.append("\"canSelect\":").append(player.hasPermission("aetherium.characters.select")).append('}');
+        sendPluginJson(player, "aetherium:character_profile", data.toString());
+        sendPluginJson(player, "aetherium:character_races", catalogJson(races, "bonus"));
+        sendPluginJson(player, "aetherium:character_classes", catalogJson(classes, "category"));
+    }
+
+    private StringBuilder appendJson(StringBuilder out, String key, String value) {
+        return out.append('"').append(jsonEscape(key)).append("\":\"")
+                .append(jsonEscape(value == null ? "" : value)).append('"');
+    }
+
+    private String catalogJson(Map<String, ConfigurationSection> catalog, String detailKey) {
+        StringBuilder json = new StringBuilder("[");
+        boolean first = true;
+        for (Map.Entry<String, ConfigurationSection> entry : catalog.entrySet()) {
+            if (!first) json.append(',');
+            first = false;
+            ConfigurationSection section = entry.getValue();
+            json.append('{');
+            appendJson(json, "id", entry.getKey()).append(',');
+            appendJson(json, "name", section.getString("name", entry.getKey())).append(',');
+            appendJson(json, "description", section.getString("description", "")).append(',');
+            appendJson(json, "detail", section.getString(detailKey, "—")).append(',');
+            appendJson(json, "passive", section.getString("passive", "—"));
+            json.append('}');
+        }
+        return json.append(']').toString();
+    }
+
+    private void sendPluginJson(Player player, String channel, String json) {
+        byte[] payload = json.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        try {
+            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+            int length = payload.length;
+            while ((length & 0xFFFFFF80) != 0) {
+                bytes.write((length & 0x7F) | 0x80);
+                length >>>= 7;
+            }
+            bytes.write(length);
+            bytes.write(payload);
+            player.sendPluginMessage(this, channel, bytes.toByteArray());
+        } catch (IOException ex) {
+            getLogger().warning("No se pudo enviar información de personaje: " + ex.getMessage());
+        }
     }
 
     private String display(Map<String, ConfigurationSection> map, String id) {
