@@ -21,7 +21,7 @@ El desarrollo funcional se realiza en `feature/characters-system`; este commit i
 
 ## Combat animation effects (0.4.0)
 
-## Fixes (0.4.2)
+## Fixes (0.4.3)
 
 - Hybrid classes now execute a combined physical/arcane attack instead of falling through to the generic resistance effect.
 - Special and legendary classes now execute a distinct area technique instead of the generic fallback.
@@ -33,7 +33,7 @@ El desarrollo funcional se realiza en `feature/characters-system`; este commit i
 - Effects are intentionally brief and particle counts are kept modest for Paper 1.21.4 servers.
 
 
-### Integración de menú (0.4.2)
+### Integración de menú (0.4.3)
 - Canales Paper/Fabric `aetherium:character_request`, `character_select`, `character_profile`, `character_races` y `character_classes`.
-- Envía perfil real, catálogos y estado de permiso; las selecciones se validan en el servidor.
+- Envía perfil real, catálogos y estado de permiso; las selecciones se validan en el servidor; Gradle queda fijado a 8.12.1 y el workflow reintenta descargas transitorias.
 - No mezcla raza/clase con rango aventurero, clan ni divinidad.
