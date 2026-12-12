@@ -781,7 +781,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         org.bukkit.Location start = player.getEyeLocation();
         org.bukkit.Location caster = player.getLocation();
         org.bukkit.Location impact = target.getLocation().add(0, 1, 0);
-        org.bukkit.Vector direction = target.getEyeLocation().toVector().subtract(start.toVector()).normalize();
+        org.bukkit.util.Vector direction = target.getEyeLocation().toVector().subtract(start.toVector()).normalize();
         org.bukkit.Particle primary = org.bukkit.Particle.ENCHANT;
         org.bukkit.Particle accent = org.bukkit.Particle.END_ROD;
         org.bukkit.Sound sound = org.bukkit.Sound.ENTITY_EVOKER_CAST_SPELL;
@@ -874,7 +874,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
             }
         } else if (school.equals("rayo")) {
             for (int branch = 0; branch < 8; branch++) {
-                org.bukkit.Vector side = new org.bukkit.Vector(Math.cos(branch * Math.PI / 4), 0, Math.sin(branch * Math.PI / 4));
+                org.bukkit.util.Vector side = new org.bukkit.util.Vector(Math.cos(branch * Math.PI / 4), 0, Math.sin(branch * Math.PI / 4));
                 for (int p = 1; p <= 5; p++) player.getWorld().spawnParticle(primary, caster.clone().add(side.clone().multiply(p * .24)).add(0, .3 + (p % 2) * .22, 0), 2, .04, .08, .04, .03);
             }
         } else if (school.equals("tierra")) {
