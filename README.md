@@ -21,6 +21,12 @@ El desarrollo funcional se realiza en `feature/characters-system`; este commit i
 
 ## Combat animation effects (0.4.0)
 
+## Fixes (0.4.1)
+
+- Hybrid classes now execute a combined physical/arcane attack instead of falling through to the generic resistance effect.
+- Special and legendary classes now execute a distinct area technique instead of the generic fallback.
+- Changing class clears the previous class skill slots and specialization so stale assignments cannot remain equipped.
+
 - Physical class techniques use short, class-specific particle trails for lancer, monk/fighter, assassin/shadow, heavy-weapon, berserker and sword-style archetypes.
 - Magical schools use distinct animated signatures: fire spirals, wind vortices, ice spokes, water orbits, lightning branches, earth fragments, abyss rings, light rays, time rings and illusion echoes.
 - Animations run for a bounded number of server ticks, cancel automatically, and use vanilla Minecraft particles only. They do not replace blocks, add non-cubic world models, or require a client resource pack.
