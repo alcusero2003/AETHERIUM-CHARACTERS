@@ -16,7 +16,7 @@ commands:
     usage: /personaje
   habilidad:
     description: Consulta y activa la habilidad de tu clase.
-    usage: /habilidad [info|usar]
+    usage: /habilidad [info|arbol|ranuras|especializar <id>|asignar <1-9> <id>|usar <1-9>]
 permissions:
   aetherium.characters.admin:
     default: op
