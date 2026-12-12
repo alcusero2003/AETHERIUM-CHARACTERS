@@ -462,86 +462,147 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
     }
 
     private boolean executeMartialSkill(Player player, String classId, String skillId) {
-        LivingEntity target = nearestTarget(player, 5.5);
+        LivingEntity target = nearestTarget(player, 6.5);
+        String id = classId.toLowerCase(Locale.ROOT);
         String stage = skillStage(skillId);
-        String martialStyle = classId.toLowerCase(Locale.ROOT);
         org.bukkit.Location origin = player.getLocation();
         org.bukkit.util.Vector forward = origin.getDirection().setY(0).normalize();
         if (forward.lengthSquared() < .01) forward = new org.bukkit.util.Vector(0, 0, 1);
+        org.bukkit.util.Vector right = new org.bukkit.util.Vector(-forward.getZ(), 0, forward.getX());
+        org.bukkit.util.Vector move = forward.clone();
+        double lift = .10;
+        org.bukkit.Particle trail = org.bukkit.Particle.SWEEP_ATTACK;
+        org.bukkit.Particle accent = org.bukkit.Particle.CRIT;
+        org.bukkit.Sound sound = org.bukkit.Sound.ENTITY_PLAYER_ATTACK_SWEEP;
+        float pitch = 1.0f;
+        double damage = 7.0;
 
-        switch (stage) {
-            case "guardia" -> {
-                player.getWorld().spawnParticle(org.bukkit.Particle.SWEEP_ATTACK, origin.clone().add(0, 1, 0), 14, .8, .5, .8, .02);
-                player.getWorld().spawnParticle(org.bukkit.Particle.CRIT, origin.clone().add(0, 1, 0), 20, .65, .8, .65, .12);
-                player.getWorld().playSound(origin, org.bukkit.Sound.ITEM_SHIELD_BLOCK, 1f, .8f);
-                player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 80, 1, true, false, true));
-                return true;
-            }
-            case "contraataque" -> {
-                org.bukkit.util.Vector side = new org.bukkit.util.Vector(-forward.getZ(), 0, forward.getX()).multiply(.8);
-                player.setVelocity(side.add(forward.multiply(.35)).setY(.12));
-                player.getWorld().spawnParticle(org.bukkit.Particle.CLOUD, origin, 18, .35, .25, .35, .08);
-                player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1f, 1.35f);
-                if (target != null) {
-                    target.damage(7.0, player);
-                    target.getWorld().spawnParticle(org.bukkit.Particle.CRIT, target.getLocation().add(0, 1, 0), 16, .4, .5, .4, .15);
-                }
-                return true;
-            }
-            case "ruptura" -> {
-                player.setVelocity(forward.multiply(1.25).setY(.28));
-                player.getWorld().spawnParticle(org.bukkit.Particle.SWEEP_ATTACK, origin.clone().add(0, 1, 0), 24, .9, .55, .9, .03);
-                player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1f, .7f);
-                if (target != null) {
-                    target.damage(9.0, player);
-                    target.setVelocity(target.getLocation().toVector().subtract(origin.toVector()).normalize().multiply(.9).setY(.28));
-                }
-                return true;
-            }
-            case "tecnica_suprema" -> {
-                player.getWorld().spawnParticle(org.bukkit.Particle.SWEEP_ATTACK, origin.clone().add(0, 1, 0), 42, 1.5, .7, 1.5, .04);
-                player.getWorld().spawnParticle(org.bukkit.Particle.CRIT, origin.clone().add(0, 1, 0), 35, 1.2, .8, 1.2, .18);
-                player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1f, .55f);
-                boolean hit = false;
-                for (org.bukkit.entity.Entity entity : player.getNearbyEntities(3.5, 2.5, 3.5)) {
-                    if (entity instanceof LivingEntity victim && !(victim instanceof Player)) {
-                        victim.damage(10.0, player);
-                        hit = true;
-                    }
-                }
-                player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 100, 1, true, false, true));
-                return hit || true;
-            }
-            default -> {
-                if (martialStyle.contains("lancero")) {
-                    player.setVelocity(forward.multiply(1.15).setY(.08));
-                    player.getWorld().spawnParticle(org.bukkit.Particle.CRIT, origin.clone().add(forward.clone().multiply(1.2)).add(0, 1, 0), 18, .12, .2, .12, .08);
-                    player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_PLAYER_ATTACK_KNOCKBACK, .9f, 1.35f);
-                } else if (martialStyle.contains("luchador") || martialStyle.contains("monje")) {
-                    player.setVelocity(forward.multiply(.35).setY(.48));
-                    player.getWorld().spawnParticle(org.bukkit.Particle.CLOUD, origin, 22, .45, .15, .45, .12);
-                    player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_PLAYER_ATTACK_STRONG, 1f, .75f);
-                } else if (martialStyle.contains("berserker")) {
-                    player.setVelocity(forward.multiply(.8).setY(.16));
-                    player.getWorld().spawnParticle(org.bukkit.Particle.FLAME, origin.clone().add(0, 1, 0), 20, .5, .6, .5, .04);
-                    player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_RAVAGER_ATTACK, 1f, .8f);
-                } else if (martialStyle.contains("espadachin") || martialStyle.contains("duelista") || martialStyle.contains("danzacuchillas")) {
-                    org.bukkit.util.Vector side = new org.bukkit.util.Vector(-forward.getZ(), 0, forward.getX()).multiply(.35);
-                    player.setVelocity(forward.multiply(.65).add(side).setY(.1));
-                    player.getWorld().spawnParticle(org.bukkit.Particle.SWEEP_ATTACK, origin.clone().add(0, 1, 0), 20, .65, .4, .65, .03);
-                    player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1f, 1.4f);
-                } else {
-                    player.setVelocity(forward.multiply(.65).setY(.12));
-                    player.getWorld().spawnParticle(org.bukkit.Particle.SWEEP_ATTACK, origin.clone().add(0, 1, 0), 12, .45, .35, .45, .02);
-                    player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_PLAYER_ATTACK_STRONG, .9f, 1.1f);
-                }
-                player.getWorld().spawnParticle(org.bukkit.Particle.CRIT, origin.clone().add(0, 1, 0), 10, .3, .4, .3, .1);
-                if (target == null) return true;
-                target.damage(martialStyle.contains("berserker") ? 8.0 : 6.0, player);
-                player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 60, 0, true, false, true));
-                return true;
-            }
+        // Cada arquetipo tiene una silueta de movimiento distinta; las técnicas
+        // avanzadas amplían esa firma en vez de usar una animación universal.
+        if (id.contains("lancero") || id.contains("lanza")) {
+            move = forward.clone().multiply(1.35); lift = .04;
+            trail = org.bukkit.Particle.CRIT; accent = org.bukkit.Particle.END_ROD;
+            sound = org.bukkit.Sound.ENTITY_PLAYER_ATTACK_KNOCKBACK; pitch = 1.45f;
+            damage = 8.0;
+        } else if (id.contains("monje") || id.contains("luchador") || id.contains("artista_marcial")) {
+            move = forward.clone().multiply(.48).add(right.clone().multiply(.12)); lift = .48;
+            trail = org.bukkit.Particle.CLOUD; accent = org.bukkit.Particle.CRIT;
+            sound = org.bukkit.Sound.ENTITY_PLAYER_ATTACK_STRONG; pitch = .72f;
+            damage = 7.0;
+        } else if (id.contains("berserker") || id.contains("barbaro") || id.contains("frenetico")) {
+            move = forward.clone().multiply(1.0); lift = .22;
+            trail = org.bukkit.Particle.FLAME; accent = org.bukkit.Particle.LAVA;
+            sound = org.bukkit.Sound.ENTITY_RAVAGER_ATTACK; pitch = .82f;
+            damage = 9.0;
+        } else if (id.contains("espadachin") || id.contains("duelista") || id.contains("danzacuchillas") || id.contains("samurai")) {
+            move = forward.clone().multiply(.72).add(right.clone().multiply(.42)); lift = .08;
+            trail = org.bukkit.Particle.SWEEP_ATTACK; accent = org.bukkit.Particle.CRIT;
+            sound = org.bukkit.Sound.ENTITY_PLAYER_ATTACK_SWEEP; pitch = 1.55f;
+        } else if (id.contains("asesino") || id.contains("sombra") || id.contains("ninja")) {
+            move = forward.clone().multiply(.55).add(right.clone().multiply(.92)); lift = .16;
+            trail = org.bukkit.Particle.PORTAL; accent = org.bukkit.Particle.SMOKE;
+            sound = org.bukkit.Sound.ENTITY_ENDERMAN_TELEPORT; pitch = 1.35f;
+            damage = 8.0;
+        } else if (id.contains("caballero") || id.contains("paladin") || id.contains("guardian")) {
+            move = forward.clone().multiply(.82); lift = .06;
+            trail = org.bukkit.Particle.SWEEP_ATTACK; accent = org.bukkit.Particle.TOTEM_OF_UNDYING;
+            sound = org.bukkit.Sound.ITEM_SHIELD_BLOCK; pitch = .9f;
+        } else if (id.contains("hacha") || id.contains("martillo") || id.contains("coloso")) {
+            move = forward.clone().multiply(.62); lift = .14;
+            trail = org.bukkit.Particle.BLOCK; accent = org.bukkit.Particle.CRIT;
+            sound = org.bukkit.Sound.ENTITY_PLAYER_ATTACK_STRONG; pitch = .58f;
+            damage = 9.0;
         }
+
+        if (stage.equals("guardia")) {
+            org.bukkit.Location center = origin.clone().add(0, 1, 0);
+            for (int point = 0; point < 28; point++) {
+                double angle = Math.PI * point / 27.0;
+                org.bukkit.Location arc = center.clone().add(Math.cos(angle) * 1.05, Math.sin(angle) * .75, 0);
+                arc.setDirection(forward);
+                player.getWorld().spawnParticle(accent, origin.clone().add(right.clone().multiply(Math.cos(angle) * 1.0)).add(0, .45 + Math.sin(angle) * .8, 0), 1, 0, 0, 0, 0);
+            }
+            player.getWorld().playSound(origin, id.contains("caballero") || id.contains("paladin") ? org.bukkit.Sound.ITEM_SHIELD_BLOCK : sound, 1f, .8f);
+            player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 70, 1, true, false, true));
+            return true;
+        }
+
+        if (stage.equals("contraataque")) {
+            org.bukkit.util.Vector counter;
+            if (id.contains("lancero") || id.contains("lanza")) counter = forward.clone().multiply(-.45).add(right.clone().multiply(.9));
+            else if (id.contains("monje") || id.contains("luchador")) counter = forward.clone().multiply(.25).setY(.55);
+            else if (id.contains("asesino") || id.contains("sombra") || id.contains("ninja")) counter = right.clone().multiply(-1.15).setY(.12);
+            else counter = right.clone().multiply(-.72).add(forward.clone().multiply(.25)).setY(.16);
+            player.setVelocity(counter);
+            player.getWorld().spawnParticle(trail, origin.clone().add(0, 1, 0), 22, .35, .45, .35, .04);
+            player.getWorld().playSound(origin, sound, 1f, pitch + .15f);
+            if (target != null) {
+                target.damage(damage, player);
+                target.getWorld().spawnParticle(accent, target.getLocation().add(0, 1, 0), 18, .35, .45, .35, .12);
+            }
+            return true;
+        }
+
+        if (stage.equals("ruptura") || stage.equals("tecnica_suprema")) {
+            if (id.contains("monje") || id.contains("luchador")) {
+                move = forward.clone().multiply(stage.equals("ruptura") ? .75 : .95);
+                lift = stage.equals("ruptura") ? .62 : .82;
+            } else if (id.contains("asesino") || id.contains("sombra") || id.contains("ninja")) {
+                move = forward.clone().multiply(.7).add(right.clone().multiply(.8));
+                lift = .22;
+            } else if (id.contains("espadachin") || id.contains("duelista") || id.contains("samurai")) {
+                move = forward.clone().multiply(.55).add(right.clone().multiply(stage.equals("ruptura") ? .9 : 1.25));
+                lift = .12;
+            } else if (id.contains("lancero") || id.contains("lanza")) {
+                move = forward.clone().multiply(stage.equals("ruptura") ? 1.75 : 2.0);
+                lift = .08;
+            } else {
+                move = forward.clone().multiply(stage.equals("ruptura") ? 1.1 : .85);
+                lift = stage.equals("ruptura") ? .3 : .18;
+            }
+            player.setVelocity(move.setY(lift));
+            int points = stage.equals("tecnica_suprema") ? 48 : 28;
+            double radius = stage.equals("tecnica_suprema") ? 2.2 : 1.15;
+            for (int point = 0; point < points; point++) {
+                double angle = Math.PI * 2 * point / points;
+                org.bukkit.Location mark = origin.clone().add(Math.cos(angle) * radius, .25 + (point % 3) * .12, Math.sin(angle) * radius);
+                player.getWorld().spawnParticle(trail, mark, 1, 0, 0, 0, 0);
+            }
+            player.getWorld().spawnParticle(accent, origin.clone().add(0, 1, 0), stage.equals("tecnica_suprema") ? 40 : 22, .8, .6, .8, .08);
+            player.getWorld().playSound(origin, sound, 1f, stage.equals("tecnica_suprema") ? pitch * .72f : pitch);
+            double hitDamage = stage.equals("tecnica_suprema") ? damage * 1.8 : damage * 1.35;
+            double hitRadius = stage.equals("tecnica_suprema") ? 4.0 : 2.0;
+            for (org.bukkit.entity.Entity entity : player.getNearbyEntities(hitRadius, 2.5, hitRadius)) {
+                if (entity instanceof LivingEntity victim && !(victim instanceof Player)) {
+                    victim.damage(hitDamage, player);
+                    if (id.contains("berserker")) victim.setVelocity(victim.getLocation().toVector().subtract(origin.toVector()).normalize().multiply(.85).setY(.28));
+                }
+            }
+            if (stage.equals("tecnica_suprema")) player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 80, 1, true, false, true));
+            return true;
+        }
+
+        player.setVelocity(move.setY(lift));
+        org.bukkit.Location strike = origin.clone().add(forward.clone().multiply(1.0)).add(0, 1, 0);
+        if (id.contains("lancero") || id.contains("lanza")) {
+            for (int i = 0; i < 7; i++) player.getWorld().spawnParticle(accent, strike.clone().add(forward.clone().multiply(i * .28)), 3, .06, .06, .06, .01);
+        } else if (id.contains("monje") || id.contains("luchador")) {
+            for (int i = 0; i < 3; i++) player.getWorld().spawnParticle(trail, origin.clone().add(0, .4 + i * .35, 0), 10, .35, .08, .35, .08);
+        } else if (id.contains("asesino") || id.contains("sombra") || id.contains("ninja")) {
+            player.getWorld().spawnParticle(trail, origin.clone().add(right.clone().multiply(.8)).add(0, 1, 0), 18, .12, .3, .12, .12);
+            player.getWorld().spawnParticle(trail, origin.clone().subtract(right.clone().multiply(.8)).add(0, 1, 0), 18, .12, .3, .12, .12);
+        } else if (id.contains("hacha") || id.contains("martillo") || id.contains("coloso")) {
+            player.getWorld().spawnParticle(org.bukkit.Particle.BLOCK, strike, 18, .35, .2, .35, .12, org.bukkit.Material.STONE.createBlockData());
+            player.getWorld().spawnParticle(org.bukkit.Particle.CLOUD, strike, 16, .4, .2, .4, .08);
+        } else {
+            player.getWorld().spawnParticle(trail, strike, 20, .35, .3, .35, .03);
+        }
+        player.getWorld().playSound(origin, sound, 1f, pitch);
+        if (target != null) {
+            target.damage(damage, player);
+            target.getWorld().spawnParticle(accent, target.getLocation().add(0, 1, 0), 14, .35, .45, .35, .1);
+        }
+        return true;
     }
 
     private boolean executeAgilitySkill(Player player, String skillId) {
@@ -577,119 +638,187 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
     }
 
     private boolean executeMagicSkill(Player player, String classId, String skillId) {
-        LivingEntity target = nearestTarget(player, 14);
+        LivingEntity target = nearestTarget(player, 16);
         if (target == null) return false;
+        String id = classId.toLowerCase(Locale.ROOT);
         String stage = skillStage(skillId);
         org.bukkit.Location start = player.getEyeLocation();
-        org.bukkit.util.Vector direction = target.getEyeLocation().toVector().subtract(start.toVector()).normalize();
-        String id = classId.toLowerCase(Locale.ROOT);
+        org.bukkit.Location caster = player.getLocation();
+        org.bukkit.Location impact = target.getLocation().add(0, 1, 0);
+        org.bukkit.Vector direction = target.getEyeLocation().toVector().subtract(start.toVector()).normalize();
         org.bukkit.Particle primary = org.bukkit.Particle.ENCHANT;
-        org.bukkit.Particle secondary = org.bukkit.Particle.END_ROD;
+        org.bukkit.Particle accent = org.bukkit.Particle.END_ROD;
         org.bukkit.Sound sound = org.bukkit.Sound.ENTITY_EVOKER_CAST_SPELL;
         PotionEffectType debuff = PotionEffectType.WEAKNESS;
-        if (id.contains("piro") || id.contains("fuego")) {
-            primary = org.bukkit.Particle.FLAME; secondary = org.bukkit.Particle.SOUL_FIRE_FLAME;
-            sound = org.bukkit.Sound.ENTITY_BLAZE_SHOOT; debuff = PotionEffectType.FIRE_RESISTANCE;
-        } else if (id.contains("aero") || id.contains("viento")) {
-            primary = org.bukkit.Particle.CLOUD; secondary = org.bukkit.Particle.SWEEP_ATTACK;
+        String school = "arcana";
+
+        if (id.contains("piro") || id.contains("fuego") || id.contains("llama")) {
+            school = "fuego"; primary = org.bukkit.Particle.FLAME; accent = org.bukkit.Particle.SOUL_FIRE_FLAME;
+            sound = org.bukkit.Sound.ENTITY_BLAZE_SHOOT; debuff = PotionEffectType.WEAKNESS;
+        } else if (id.contains("aero") || id.contains("viento") || id.contains("vendaval")) {
+            school = "viento"; primary = org.bukkit.Particle.CLOUD; accent = org.bukkit.Particle.SWEEP_ATTACK;
             sound = org.bukkit.Sound.ENTITY_PHANTOM_FLAP; debuff = PotionEffectType.LEVITATION;
-        } else if (id.contains("elementalista")) {
-            if (stage.equals("proyectil")) { primary = org.bukkit.Particle.FLAME; secondary = org.bukkit.Particle.SOUL_FIRE_FLAME; }
-            else if (stage.equals("canalizacion")) { primary = org.bukkit.Particle.SNOWFLAKE; secondary = org.bukkit.Particle.END_ROD; }
-            else if (stage.equals("explosion")) { primary = org.bukkit.Particle.SPLASH; secondary = org.bukkit.Particle.BUBBLE; }
-            else if (stage.equals("dominio")) { primary = org.bukkit.Particle.ELECTRIC_SPARK; secondary = org.bukkit.Particle.ENCHANT; }
-            else { primary = org.bukkit.Particle.DRAGON_BREATH; secondary = org.bukkit.Particle.TOTEM_OF_UNDYING; }
-        } else if (id.contains("crio") || id.contains("hielo")) {
-            primary = org.bukkit.Particle.SNOWFLAKE; secondary = org.bukkit.Particle.END_ROD;
+        } else if (id.contains("crio") || id.contains("hielo") || id.contains("escarcha")) {
+            school = "hielo"; primary = org.bukkit.Particle.SNOWFLAKE; accent = org.bukkit.Particle.END_ROD;
             sound = org.bukkit.Sound.BLOCK_GLASS_BREAK; debuff = PotionEffectType.SLOWNESS;
-        } else if (id.contains("hidro") || id.contains("agua")) {
-            primary = org.bukkit.Particle.SPLASH; secondary = org.bukkit.Particle.BUBBLE;
+        } else if (id.contains("hidro") || id.contains("agua") || id.contains("marea")) {
+            school = "agua"; primary = org.bukkit.Particle.SPLASH; accent = org.bukkit.Particle.BUBBLE;
             sound = org.bukkit.Sound.ITEM_TRIDENT_RIPTIDE_1; debuff = PotionEffectType.SLOWNESS;
-        } else if (id.contains("electro") || id.contains("rayo")) {
-            primary = org.bukkit.Particle.ELECTRIC_SPARK; secondary = org.bukkit.Particle.CRIT;
+        } else if (id.contains("electro") || id.contains("rayo") || id.contains("trueno")) {
+            school = "rayo"; primary = org.bukkit.Particle.ELECTRIC_SPARK; accent = org.bukkit.Particle.CRIT;
             sound = org.bukkit.Sound.ENTITY_LIGHTNING_BOLT_THUNDER; debuff = PotionEffectType.SLOWNESS;
-        } else if (id.contains("geo") || id.contains("tierra")) {
-            primary = org.bukkit.Particle.CLOUD; secondary = org.bukkit.Particle.CRIT;
+        } else if (id.contains("geo") || id.contains("tierra") || id.contains("roca")) {
+            school = "tierra"; primary = org.bukkit.Particle.BLOCK; accent = org.bukkit.Particle.CLOUD;
             sound = org.bukkit.Sound.BLOCK_STONE_BREAK; debuff = PotionEffectType.SLOWNESS;
-        } else if (id.contains("nigro") || id.contains("brujo") || id.contains("oscuro")) {
-            primary = org.bukkit.Particle.SOUL_FIRE_FLAME; secondary = org.bukkit.Particle.DRAGON_BREATH;
+        } else if (id.contains("nigro") || id.contains("brujo") || id.contains("oscuro") || id.contains("vacio")) {
+            school = "abismo"; primary = org.bukkit.Particle.SOUL_FIRE_FLAME; accent = org.bukkit.Particle.DRAGON_BREATH;
             sound = org.bukkit.Sound.ENTITY_WITHER_SHOOT; debuff = PotionEffectType.WITHER;
-        } else if (id.contains("luz") || id.contains("sagrado")) {
-            primary = org.bukkit.Particle.END_ROD; secondary = org.bukkit.Particle.TOTEM_OF_UNDYING;
+        } else if (id.contains("luz") || id.contains("sagrado") || id.contains("solar")) {
+            school = "luz"; primary = org.bukkit.Particle.END_ROD; accent = org.bukkit.Particle.TOTEM_OF_UNDYING;
             sound = org.bukkit.Sound.BLOCK_BEACON_ACTIVATE; debuff = PotionEffectType.GLOWING;
         } else if (id.contains("crono") || id.contains("tiempo")) {
-            primary = org.bukkit.Particle.REVERSE_PORTAL; secondary = org.bukkit.Particle.ENCHANT;
+            school = "tiempo"; primary = org.bukkit.Particle.REVERSE_PORTAL; accent = org.bukkit.Particle.ENCHANT;
             sound = org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_RESONATE; debuff = PotionEffectType.SLOWNESS;
-        } else if (id.contains("ilusion")) {
-            primary = org.bukkit.Particle.WITCH; secondary = org.bukkit.Particle.PORTAL;
+        } else if (id.contains("ilusion") || id.contains("espejo")) {
+            school = "ilusion"; primary = org.bukkit.Particle.WITCH; accent = org.bukkit.Particle.PORTAL;
             sound = org.bukkit.Sound.ENTITY_ILLUSIONER_CAST_SPELL; debuff = PotionEffectType.BLINDNESS;
+        } else if (id.contains("elementalista")) {
+            school = "elemental";
+            if (stage.equals("proyectil")) { primary = org.bukkit.Particle.FLAME; accent = org.bukkit.Particle.SOUL_FIRE_FLAME; }
+            else if (stage.equals("canalizacion")) { primary = org.bukkit.Particle.SNOWFLAKE; accent = org.bukkit.Particle.END_ROD; }
+            else if (stage.equals("explosion")) { primary = org.bukkit.Particle.SPLASH; accent = org.bukkit.Particle.BUBBLE; }
+            else if (stage.equals("dominio")) { primary = org.bukkit.Particle.ELECTRIC_SPARK; accent = org.bukkit.Particle.ENCHANT; }
+            else { primary = org.bukkit.Particle.DRAGON_BREATH; accent = org.bukkit.Particle.TOTEM_OF_UNDYING; }
+        }
+
+        // Trazado del hechizo: cada escuela dibuja una geometría reconocible.
+        for (double t = 0; t <= 1.0; t += .045) {
+            org.bukkit.Location point = start.clone().add(direction.clone().multiply(t * start.distance(target.getEyeLocation())));
+            player.getWorld().spawnParticle(primary, point, 2, .035, .035, .035, .008);
+            if (school.equals("rayo") && ((int)(t * 100) % 3 == 0)) {
+                player.getWorld().spawnParticle(accent, point, 3, .12, .12, .12, .04);
+            }
+        }
+
+        int stagePower = switch (stage) {
+            case "cataclismo" -> 5;
+            case "dominio" -> 4;
+            case "explosion" -> 3;
+            case "canalizacion" -> 2;
+            default -> 1;
+        };
+        if (school.equals("fuego")) {
+            for (int ring = 0; ring < stagePower + 1; ring++) {
+                double radius = .35 + ring * .28;
+                for (int p = 0; p < 22; p++) {
+                    double angle = Math.PI * 2 * p / 22.0 + ring * .35;
+                    org.bukkit.Location flame = caster.clone().add(Math.cos(angle) * radius, .25 + ring * .16, Math.sin(angle) * radius);
+                    player.getWorld().spawnParticle(primary, flame, 2, .03, .08, .03, .01);
+                }
+            }
+        } else if (school.equals("viento")) {
+            for (int h = 0; h < 5; h++) for (int p = 0; p < 18; p++) {
+                double angle = Math.PI * 2 * p / 18.0 + h * .55;
+                double radius = .35 + h * .22;
+                player.getWorld().spawnParticle(accent, caster.clone().add(Math.cos(angle) * radius, h * .35, Math.sin(angle) * radius), 1, 0, 0, 0, 0);
+            }
+        } else if (school.equals("hielo")) {
+            for (int arm = 0; arm < 6; arm++) {
+                double angle = Math.PI * arm / 3.0;
+                for (int p = 1; p <= 5; p++) {
+                    double radius = p * .28;
+                    player.getWorld().spawnParticle(primary, caster.clone().add(Math.cos(angle) * radius, .7 + p * .08, Math.sin(angle) * radius), 2, .025, .025, .025, 0);
+                }
+            }
+        } else if (school.equals("agua")) {
+            for (int ring = 0; ring < 3; ring++) for (int p = 0; p < 28; p++) {
+                double angle = Math.PI * 2 * p / 28.0 + ring * .45;
+                double radius = .45 + ring * .32;
+                player.getWorld().spawnParticle(accent, caster.clone().add(Math.cos(angle) * radius, .25 + ring * .42, Math.sin(angle) * radius), 2, .04, .04, .04, .02);
+            }
+        } else if (school.equals("rayo")) {
+            for (int branch = 0; branch < 8; branch++) {
+                org.bukkit.Vector side = new org.bukkit.Vector(Math.cos(branch * Math.PI / 4), 0, Math.sin(branch * Math.PI / 4));
+                for (int p = 1; p <= 5; p++) player.getWorld().spawnParticle(primary, caster.clone().add(side.clone().multiply(p * .24)).add(0, .3 + (p % 2) * .22, 0), 2, .04, .08, .04, .03);
+            }
+        } else if (school.equals("tierra")) {
+            for (int pillar = 0; pillar < 8; pillar++) {
+                double angle = Math.PI * 2 * pillar / 8.0;
+                org.bukkit.Location base = caster.clone().add(Math.cos(angle) * 1.15, .1, Math.sin(angle) * 1.15);
+                player.getWorld().spawnParticle(primary, base, 14, .18, .55, .18, .12, org.bukkit.Material.STONE.createBlockData());
+                player.getWorld().spawnParticle(accent, base, 8, .22, .1, .22, .04);
+            }
+        } else if (school.equals("abismo")) {
+            for (int ring = 0; ring < 3; ring++) for (int p = 0; p < 36; p++) {
+                double angle = Math.PI * 2 * p / 36.0;
+                double radius = .55 + ring * .38;
+                player.getWorld().spawnParticle(primary, caster.clone().add(Math.cos(angle) * radius, .15 + ring * .45, Math.sin(angle) * radius), 2, .02, .06, .02, .01);
+            }
+        } else if (school.equals("luz")) {
+            for (int ray = 0; ray < 12; ray++) {
+                double angle = Math.PI * 2 * ray / 12.0;
+                for (int p = 1; p <= 4; p++) player.getWorld().spawnParticle(accent, caster.clone().add(Math.cos(angle) * p * .25, p * .42, Math.sin(angle) * p * .25), 2, .02, .02, .02, .01);
+            }
+        } else if (school.equals("tiempo")) {
+            for (int ring = 0; ring < 3; ring++) for (int p = 0; p < 40; p++) {
+                double angle = Math.PI * 2 * p / 40.0 + ring * .7;
+                double radius = .45 + ring * .35;
+                player.getWorld().spawnParticle(primary, caster.clone().add(Math.cos(angle) * radius, .25 + ring * .48, Math.sin(angle) * radius), 1, 0, 0, 0, 0);
+            }
+        } else if (school.equals("ilusion")) {
+            for (int ghost = 0; ghost < 4; ghost++) {
+                double angle = Math.PI * 2 * ghost / 4.0;
+                org.bukkit.Location echo = caster.clone().add(Math.cos(angle) * 1.05, .2, Math.sin(angle) * 1.05);
+                player.getWorld().spawnParticle(primary, echo, 18, .18, .5, .18, .08);
+                player.getWorld().spawnParticle(accent, echo, 8, .08, .35, .08, .08);
+            }
+        } else {
+            for (int ring = 0; ring < 3; ring++) for (int p = 0; p < 32; p++) {
+                double angle = Math.PI * 2 * p / 32.0 + ring * .3;
+                player.getWorld().spawnParticle(accent, caster.clone().add(Math.cos(angle) * (.45 + ring * .35), .25 + ring * .4, Math.sin(angle) * (.45 + ring * .35)), 1, 0, 0, 0, 0);
+            }
         }
 
         int count = switch (stage) {
-            case "cataclismo" -> 110;
-            case "dominio" -> 78;
-            case "explosion" -> 64;
-            case "canalizacion" -> 42;
-            default -> 26;
+            case "cataclismo" -> 120;
+            case "dominio" -> 84;
+            case "explosion" -> 68;
+            case "canalizacion" -> 48;
+            default -> 28;
         };
         double spread = switch (stage) {
-            case "cataclismo" -> 1.45;
-            case "dominio" -> 1.1;
+            case "cataclismo" -> 1.5;
+            case "dominio" -> 1.15;
             case "explosion" -> .95;
-            case "canalizacion" -> .65;
-            default -> .45;
+            case "canalizacion" -> .7;
+            default -> .42;
         };
-        if (stage.equals("canalizacion")) {
-            for (int ring = 0; ring < 3; ring++) {
-                double radius = .35 + ring * .25;
-                for (int point = 0; point < 18; point++) {
-                    double angle = (Math.PI * 2 * point / 18.0) + ring;
-                    org.bukkit.Location orbit = player.getLocation().add(Math.cos(angle) * radius, .35 + ring * .35, Math.sin(angle) * radius);
-                    player.getWorld().spawnParticle(secondary, orbit, 2, .04, .04, .04, .01);
-                }
-            }
-        }
-        if (stage.equals("dominio") || stage.equals("cataclismo")) {
-            org.bukkit.Location caster = player.getLocation();
-            int points = stage.equals("cataclismo") ? 72 : 48;
-            double radius = stage.equals("cataclismo") ? 5.0 : 3.2;
-            for (int point = 0; point < points; point++) {
-                double angle = Math.PI * 2 * point / points;
-                org.bukkit.Location ringPoint = caster.clone().add(Math.cos(angle) * radius, .12, Math.sin(angle) * radius);
-                player.getWorld().spawnParticle(secondary, ringPoint, 2, .08, .05, .08, .01);
-            }
-        }
-        for (double t = 0; t < 1.0; t += .055) {
-            org.bukkit.Location point = start.clone().add(direction.clone().multiply(t * start.distance(target.getEyeLocation())));
-            player.getWorld().spawnParticle(primary, point, 2, spread * .18, spread * .18, spread * .18, .015);
-        }
-        org.bukkit.Location impact = target.getLocation().add(0, 1, 0);
-        target.getWorld().spawnParticle(primary, impact, count, spread, spread, spread, .12);
-        target.getWorld().spawnParticle(secondary, impact, Math.max(12, count / 2), spread * .7, spread * .8, spread * .7, .08);
-        target.getWorld().playSound(impact, sound, 1f, stage.equals("tecnica_suprema") ? .65f : 1.1f);
+        player.getWorld().spawnParticle(primary, impact, count, spread, spread, spread, .10);
+        player.getWorld().spawnParticle(accent, impact, Math.max(16, count / 2), spread * .7, spread * .8, spread * .7, .06);
+        player.getWorld().playSound(impact, sound, 1f, stage.equals("cataclismo") ? .62f : 1.05f);
+
         double damage = switch (stage) {
             case "cataclismo" -> 18;
-            case "dominio" -> 10;
-            case "explosion" -> 12;
-            case "canalizacion" -> 8;
+            case "dominio" -> 11;
+            case "explosion" -> 13;
+            case "canalizacion" -> 9;
             default -> 7;
         };
         if (stage.equals("explosion") || stage.equals("dominio") || stage.equals("cataclismo")) {
-            double radius = stage.equals("cataclismo") ? 6.0 : stage.equals("dominio") ? 4.0 : 3.0;
+            double radius = stage.equals("cataclismo") ? 6.0 : stage.equals("dominio") ? 4.2 : 3.2;
             for (org.bukkit.entity.Entity entity : target.getNearbyEntities(radius, radius, radius)) {
                 if (entity instanceof LivingEntity victim && !(victim instanceof Player)) victim.damage(damage * .65, player);
             }
-            target.damage(damage, player);
-        } else {
-            target.damage(damage, player);
         }
-        if (debuff == PotionEffectType.FIRE_RESISTANCE) target.setFireTicks(80);
-        else if (debuff == PotionEffectType.WITHER) target.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 60, 0, true, true, true));
-        else if (debuff == PotionEffectType.GLOWING) target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 100, 0, true, true, true));
-        else target.addPotionEffect(new PotionEffect(debuff, 60, stage.equals("tecnica_suprema") ? 1 : 0, true, true, true));
-        if (stage.equals("cataclismo") || stage.equals("tecnica_suprema")) {
+        target.damage(damage, player);
+        if (debuff == PotionEffectType.WITHER) target.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 80, 0, true, true, true));
+        else if (debuff == PotionEffectType.GLOWING) target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 120, 0, true, true, true));
+        else if (debuff == PotionEffectType.BLINDNESS) target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 50, 0, true, true, true));
+        else if (debuff == PotionEffectType.LEVITATION) target.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, 35, 0, true, true, true));
+        else target.addPotionEffect(new PotionEffect(debuff, 70, stage.equals("cataclismo") ? 1 : 0, true, true, true));
+        if (stage.equals("cataclismo")) {
             player.getWorld().spawnParticle(org.bukkit.Particle.FLASH, impact, 1, 0, 0, 0, 0);
-            player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 60, 0, true, false, true));
+            player.getWorld().playSound(impact, org.bukkit.Sound.ENTITY_GENERIC_EXPLODE, .8f, .65f);
         }
         return true;
     }
