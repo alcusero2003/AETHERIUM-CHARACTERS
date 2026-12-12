@@ -1,0 +1,131 @@
+package com.aetherium.characters;
+
+import com.aetherium.characters.api.CharacterProfile;
+import com.aetherium.characters.api.CharactersProvider;
+import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.ServicePriority;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.*;
+
+public final class AetheriumCharactersPlugin extends JavaPlugin implements CharactersProvider {
+    private final Map<String, ConfigurationSection> races = new LinkedHashMap<>();
+    private final Map<String, ConfigurationSection> classes = new LinkedHashMap<>();
+    private YamlConfiguration profiles;
+    private File profilesFile;
+
+    @Override public void onEnable() {
+        saveResource("races.yml", false);
+        saveResource("classes.yml", false);
+        loadCatalog("races.yml", races);
+        loadCatalog("classes.yml", classes);
+        profilesFile = new File(getDataFolder(), "players.yml");
+        profiles = YamlConfiguration.loadConfiguration(profilesFile);
+        Bukkit.getServicesManager().register(CharactersProvider.class, this, this, ServicePriority.Normal);
+        getLogger().info("AETHERIUM-CHARACTERS activo: " + races.size() + " razas y " + classes.size() + " clases.");
+    }
+
+    @Override public void onDisable() {
+        saveProfiles();
+        Bukkit.getServicesManager().unregister(CharactersProvider.class, this);
+    }
+
+    private void loadCatalog(String file, Map<String, ConfigurationSection> target) {
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(new File(getDataFolder(), file));
+        for (Map<?, ?> entry : yaml.getMapList("entries")) {
+            Object rawId = entry.get("id");
+            if (rawId == null) continue;
+            String id = rawId.toString().toLowerCase(Locale.ROOT);
+            ConfigurationSection section = yaml.createSection("runtime." + id);
+            for (Map.Entry<?, ?> value : entry.entrySet()) section.set(value.getKey().toString(), value.getValue());
+            target.put(id, section);
+        }
+    }
+
+    @Override public Optional<CharacterProfile> getProfile(UUID uuid) {
+        String root = "players." + uuid;
+        if (!profiles.contains(root)) return Optional.empty();
+        return Optional.of(new CharacterProfile(uuid, profiles.getString(root + ".race", ""),
+                profiles.getString(root + ".class", "")));
+    }
+
+    @Override public boolean setRace(UUID uuid, String raceId) {
+        String id = normalize(raceId);
+        if (!races.containsKey(id)) return false;
+        profiles.set("players." + uuid + ".race", id);
+        saveProfiles();
+        return true;
+    }
+
+    @Override public boolean setClass(UUID uuid, String classId) {
+        String id = normalize(classId);
+        if (!classes.containsKey(id)) return false;
+        profiles.set("players." + uuid + ".class", id);
+        saveProfiles();
+        return true;
+    }
+
+    private String normalize(String id) { return id.toLowerCase(Locale.ROOT).replace(' ', '_'); }
+    private void saveProfiles() {
+        if (profiles == null || profilesFile == null) return;
+        try { profiles.save(profilesFile); }
+        catch (IOException ex) { getLogger().severe("No se pudieron guardar los personajes: " + ex.getMessage()); }
+    }
+
+    @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        String cmd = command.getName().toLowerCase(Locale.ROOT);
+        if (cmd.equals("personaje")) return showProfile(sender);
+        if (!(sender instanceof Player player)) {
+            sender.sendMessage("Este comando requiere un jugador.");
+            return true;
+        }
+        Map<String, ConfigurationSection> catalog = cmd.equals("raza") ? races : classes;
+        String noun = cmd.equals("raza") ? "raza" : "clase";
+        if (args.length == 0 || args[0].equalsIgnoreCase("lista")) {
+            sender.sendMessage(ChatColor.GOLD + "Catálogo de " + noun + " (" + catalog.size() + "):");
+            catalog.values().forEach(s -> sender.sendMessage(ChatColor.YELLOW + s.getString("id") + ChatColor.GRAY + " — " + s.getString("name")));
+            return true;
+        }
+        if (args.length >= 2 && args[0].equalsIgnoreCase("info")) {
+            ConfigurationSection item = catalog.get(normalize(args[1]));
+            if (item == null) { sender.sendMessage(ChatColor.RED + "No existe esa opción."); return true; }
+            sender.sendMessage(ChatColor.GOLD + item.getString("name"));
+            sender.sendMessage(ChatColor.GRAY + item.getString("description"));
+            if (cmd.equals("raza")) sender.sendMessage(ChatColor.GREEN + "Bonificación: " + item.getString("bonus") + " | Pasiva: " + item.getString("passive"));
+            else sender.sendMessage(ChatColor.GREEN + "Activa: " + item.getString("active") + " | Pasiva: " + item.getString("passive"));
+            return true;
+        }
+        if (args.length >= 2 && args[0].equalsIgnoreCase("elegir")) {
+            if (!player.hasPermission("aetherium.characters.select")) { sender.sendMessage(ChatColor.RED + "No tienes permiso."); return true; }
+            boolean ok = cmd.equals("raza") ? setRace(player.getUniqueId(), args[1]) : setClass(player.getUniqueId(), args[1]);
+            sender.sendMessage(ok ? ChatColor.GREEN + "Tu " + noun + " ha sido actualizada." : ChatColor.RED + "No se encontró esa " + noun + ".");
+            return true;
+        }
+        sender.sendMessage(ChatColor.YELLOW + "Uso: /" + cmd + " [lista|info <id>|elegir <id>]");
+        return true;
+    }
+
+    private boolean showProfile(CommandSender sender) {
+        if (!(sender instanceof Player player)) { sender.sendMessage("Este comando requiere un jugador."); return true; }
+        CharacterProfile p = getProfile(player.getUniqueId()).orElse(new CharacterProfile(player.getUniqueId(), "", ""));
+        sender.sendMessage(ChatColor.GOLD + "=== Tu personaje AETHERIUM ===");
+        sender.sendMessage(ChatColor.YELLOW + "Raza: " + (p.raceId().isBlank() ? "Sin elegir" : display(races, p.raceId())));
+        sender.sendMessage(ChatColor.YELLOW + "Clase: " + (p.classId().isBlank() ? "Sin elegir" : display(classes, p.classId())));
+        sender.sendMessage(ChatColor.GRAY + "Rango de aventurero, clan y divinidad se gestionan por separado.");
+        return true;
+    }
+
+    private String display(Map<String, ConfigurationSection> map, String id) {
+        ConfigurationSection section = map.get(id);
+        return section == null ? id : section.getString("name", id);
+    }
+}
