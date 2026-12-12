@@ -86,6 +86,20 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         return true;
     }
 
+    @Override public CharacterAttributes getAttributes(UUID uuid) {
+        String raceId = getProfile(uuid).map(CharacterProfile::raceId).orElse("");
+        ConfigurationSection race = races.get(raceId);
+        if (race == null) return CharacterAttributes.neutral();
+        return switch (race.getString("bonus", "").toLowerCase(Locale.ROOT)) {
+            case "vitalidad" -> new CharacterAttributes(2.0, 0, 0, 0);
+            case "agilidad" -> new CharacterAttributes(0, 0, 0.02, 0);
+            case "afinidad_magica" -> new CharacterAttributes(0, 0.5, 0, 0);
+            case "resistencia" -> new CharacterAttributes(0, 0, 0, 1.0);
+            case "percepcion" -> new CharacterAttributes(0, 0.25, 0.01, 0);
+            default -> CharacterAttributes.neutral();
+        };
+    }
+
     private void applyRaceBonuses(Player player) {
         AttributeInstance health = player.getAttribute(Attribute.MAX_HEALTH);
         AttributeInstance damage = player.getAttribute(Attribute.ATTACK_DAMAGE);
@@ -103,20 +117,11 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         String raceId = getProfile(player.getUniqueId()).map(CharacterProfile::raceId).orElse("");
         ConfigurationSection race = races.get(raceId);
         if (race == null) return;
-        String bonus = race.getString("bonus", "").toLowerCase(Locale.ROOT);
-        double hp = 0, atk = 0, move = 0, def = 0;
-        switch (bonus) {
-            case "vitalidad" -> hp = 2.0;
-            case "agilidad" -> move = 0.02;
-            case "afinidad_magica" -> atk = 0.5;
-            case "resistencia" -> def = 1.0;
-            case "percepcion" -> { move = 0.01; atk = 0.25; }
-            default -> { }
-        }
-        addModifier(health, healthKey, hp);
-        addModifier(damage, damageKey, atk);
-        addModifier(speed, speedKey, move);
-        addModifier(armor, armorKey, def);
+        CharacterAttributes stats = getAttributes(player.getUniqueId());
+        addModifier(health, healthKey, stats.bonusMaxHealth());
+        addModifier(damage, damageKey, stats.bonusAttackDamage());
+        addModifier(speed, speedKey, stats.bonusMovementSpeed());
+        addModifier(armor, armorKey, stats.bonusArmor());
         player.setHealth(Math.min(player.getHealth(), health.getValue()));
     }
 
