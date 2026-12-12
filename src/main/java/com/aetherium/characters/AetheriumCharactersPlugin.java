@@ -68,6 +68,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
                 Bukkit.getScheduler().runTask(AetheriumCharactersPlugin.this, () -> applyRaceBonuses(event.getPlayer()));
             }
         }, this);
+        Bukkit.getMessenger().registerOutgoingPluginChannel(this, "aetherium:characters_menu");
         Bukkit.getMessenger().registerIncomingPluginChannel(this, "aetherium:characters_skill", (channel, player, message) -> {
             if (!channel.equals("aetherium:characters_skill") || message.length != 1) return;
             int slot = message[0] & 0xFF;
@@ -84,6 +85,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         energy.forEach((uuid, value) -> profiles.set("players." + uuid + ".energy", value));
         saveProfiles();
         Bukkit.getMessenger().unregisterIncomingPluginChannel(this);
+        Bukkit.getMessenger().unregisterOutgoingPluginChannel(this);
         Bukkit.getServicesManager().unregister(CharactersProvider.class, this);
     }
 
@@ -229,6 +231,10 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
             player.sendMessage(ChatColor.YELLOW + "Usa /habilidad usar para activarla.");
             return true;
         }
+        if (args[0].equalsIgnoreCase("menu")) {
+            sendSkillMenu(player, profile.classId());
+            return true;
+        }
         if (args[0].equalsIgnoreCase("ranuras")) {
             showSkillSlots(player);
             return true;
@@ -304,6 +310,54 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         profiles.set("players." + player.getUniqueId() + ".skill_slots." + slot, skillId);
         saveProfiles();
         player.sendMessage(ChatColor.GREEN + "Ranura " + slot + ": " + skill.getString("name", skillId));
+        sendSkillMenu(player, classId);
+    }
+
+    private void sendSkillMenu(Player player, String classId) {
+        ConfigurationSection tree = skillTreeConfig.getConfigurationSection("classes." + classId);
+        if (tree == null) return;
+        int level = profiles.getInt("players." + player.getUniqueId() + ".class_level", 1);
+        StringBuilder json = new StringBuilder();
+        json.append("{\\"classId\\":\\"").append(jsonEscape(classId)).append("\\",");
+        json.append("\\"className\\":\\"").append(jsonEscape(display(classes, classId))).append("\\",");
+        json.append("\\"level\\":").append(level).append(",\\"skills\\":[");
+        List<Map<?, ?>> skills = tree.getMapList("skills");
+        for (int i = 0; i < skills.size(); i++) {
+            Map<?, ?> skill = skills.get(i);
+            if (i > 0) json.append(',');
+            json.append("{\\"id\\":\\"").append(jsonEscape(String.valueOf(skill.get("id")))).append("\\",");
+            json.append("\\"name\\":\\"").append(jsonEscape(String.valueOf(skill.get("name")))).append("\\",");
+            json.append("\\"description\\":\\"").append(jsonEscape(String.valueOf(skill.get("description")))).append("\\",");
+            json.append("\\"unlockLevel\\":").append(skill.get("unlock_level")).append(',');
+            json.append("\\"energyCost\\":").append(skill.get("energy_cost")).append(',');
+            json.append("\\"cooldown\\":").append(skill.get("cooldown_seconds")).append('}');
+        }
+        json.append("],\\"slots\\":{");
+        for (int slot = 1; slot <= 9; slot++) {
+            if (slot > 1) json.append(',');
+            String skillId = profiles.getString("players." + player.getUniqueId() + ".skill_slots." + slot, "");
+            json.append("\\"").append(slot).append("\\":\\"").append(jsonEscape(skillId)).append("\\"");
+        }
+        json.append("}}");
+        byte[] payload = json.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        try {
+            java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+            int length = payload.length;
+            while ((length & 0xFFFFFF80) != 0) {
+                bytes.write((length & 0x7F) | 0x80);
+                length >>>= 7;
+            }
+            bytes.write(length);
+            bytes.write(payload);
+            player.sendPluginMessage(this, "aetherium:characters_menu", bytes.toByteArray());
+        } catch (IOException ex) {
+            getLogger().warning("No se pudo enviar el menú de habilidades: " + ex.getMessage());
+        }
+    }
+
+    private String jsonEscape(String value) {
+        return value.replace("\\\\", "\\\\\\\\").replace("\\"", "\\\\\"")
+                .replace("\\n", "\\\\n").replace("\\r", "\\\\r");
     }
 
     private void showSkillSlots(Player player) {
