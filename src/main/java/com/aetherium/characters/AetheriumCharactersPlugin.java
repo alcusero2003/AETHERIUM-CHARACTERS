@@ -1223,9 +1223,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
             json.append('{');
             appendJson(json, "id", entry.getKey()).append(',');
             appendJson(json, "name", section.getString("name", entry.getKey())).append(',');
-            appendJson(json, "description", section.getString("description", "")).append(',');
-            appendJson(json, "detail", section.getString(detailKey, "—")).append(',');
-            appendJson(json, "passive", section.getString("passive", "—"));
+            appendJson(json, "detail", section.getString(detailKey, "—"));
             json.append('}');
         }
         return json.append(']').toString();
