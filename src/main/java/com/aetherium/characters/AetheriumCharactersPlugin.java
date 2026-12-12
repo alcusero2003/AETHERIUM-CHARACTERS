@@ -514,6 +514,8 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
             damage = 9.0;
         }
 
+        animateMartialTrail(player, id, stage, trail, accent, forward);
+
         if (stage.equals("guardia")) {
             org.bukkit.Location center = origin.clone().add(0, 1, 0);
             for (int point = 0; point < 28; point++) {
@@ -603,6 +605,140 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
             target.getWorld().spawnParticle(accent, target.getLocation().add(0, 1, 0), 14, .35, .45, .35, .1);
         }
         return true;
+    }
+
+    // Animaciones cortas y acotadas: se ejecutan en el hilo principal y se cancelan solas.
+    // No cambian bloques ni modelos; conservan la estética cúbica y las partículas vanilla.
+    private void animateMartialTrail(Player player, String style, String stage,
+                                     org.bukkit.Particle main, org.bukkit.Particle accent,
+                                     org.bukkit.util.Vector facing) {
+        UUID playerId = player.getUniqueId();
+        org.bukkit.util.Vector direction = facing.clone().setY(0).normalize();
+        if (direction.lengthSquared() < .01) direction = new org.bukkit.util.Vector(0, 0, 1);
+        final org.bukkit.util.Vector forward = direction;
+        new org.bukkit.scheduler.BukkitRunnable() {
+            private int frame = 0;
+            @Override public void run() {
+                Player caster = Bukkit.getPlayer(playerId);
+                if (caster == null || !caster.isOnline() || frame >= 6) { cancel(); return; }
+                org.bukkit.Location base = caster.getLocation().add(0, .9, 0);
+                org.bukkit.util.Vector right = new org.bukkit.util.Vector(-forward.getZ(), 0, forward.getX());
+                double phase = frame * .42;
+                if (style.contains("lancero") || style.contains("lanza")) {
+                    for (int point = 0; point < 7; point++) {
+                        org.bukkit.Location mark = base.clone().add(forward.clone().multiply(point * .32 + phase * .35));
+                        caster.getWorld().spawnParticle(accent, mark, 2, .035, .035, .035, .01);
+                    }
+                } else if (style.contains("monje") || style.contains("luchador")) {
+                    for (int point = 0; point < 10; point++) {
+                        double angle = Math.PI * 2 * point / 10.0 + phase;
+                        caster.getWorld().spawnParticle(main, base.clone().add(Math.cos(angle) * .48, Math.sin(angle) * .65, Math.sin(angle) * .48), 1, .02, .02, .02, .01);
+                    }
+                } else if (style.contains("asesino") || style.contains("sombra") || style.contains("ninja")) {
+                    for (int side = -1; side <= 1; side += 2) {
+                        org.bukkit.Location echo = base.clone().add(right.clone().multiply(side * (.35 + frame * .09)));
+                        caster.getWorld().spawnParticle(main, echo, 5, .09, .28, .09, .05);
+                        caster.getWorld().spawnParticle(accent, echo, 2, .05, .16, .05, .02);
+                    }
+                } else if (style.contains("hacha") || style.contains("martillo") || style.contains("coloso")) {
+                    for (int point = 0; point < 8; point++) {
+                        double angle = Math.PI * 2 * point / 8.0 + phase;
+                        org.bukkit.Location debris = base.clone().add(Math.cos(angle) * (.35 + frame * .08), -.35 + (point % 3) * .16, Math.sin(angle) * (.35 + frame * .08));
+                        caster.getWorld().spawnParticle(org.bukkit.Particle.BLOCK, debris, 2, .04, .08, .04, .03, org.bukkit.Material.STONE.createBlockData());
+                    }
+                } else if (style.contains("berserker") || style.contains("barbaro")) {
+                    caster.getWorld().spawnParticle(org.bukkit.Particle.FLAME, base, 5, .42, .45, .42, .025);
+                    caster.getWorld().spawnParticle(org.bukkit.Particle.LAVA, base.clone().add(0, -.35, 0), 1, .3, .1, .3, 0);
+                } else {
+                    for (int point = 0; point < 12; point++) {
+                        double angle = Math.PI * point / 11.0 + phase;
+                        org.bukkit.Location arc = base.clone().add(right.clone().multiply(Math.cos(angle) * 1.05)).add(0, Math.sin(angle) * .72, 0);
+                        caster.getWorld().spawnParticle(main, arc, 1, .015, .015, .015, 0);
+                    }
+                }
+                frame++;
+            }
+        }.runTaskTimer(this, 1L, 1L);
+    }
+
+    private void animateMagicSignature(Player caster, org.bukkit.Location impact, String school,
+                                       org.bukkit.Particle primary, org.bukkit.Particle accent, String stage) {
+        final org.bukkit.Location center = impact.clone();
+        final org.bukkit.World world = center.getWorld();
+        if (world == null) return;
+        final int duration = stage.equals("cataclismo") ? 10 : 7;
+        new org.bukkit.scheduler.BukkitRunnable() {
+            private int frame = 0;
+            @Override public void run() {
+                if (frame >= duration) { cancel(); return; }
+                double phase = frame * .48;
+                double scale = 1.0 + frame * .055;
+                if (school.equals("fuego")) {
+                    for (int p = 0; p < 12; p++) {
+                        double angle = Math.PI * 2 * p / 12.0 + phase;
+                        double y = .15 + frame * .12 + (p % 3) * .12;
+                        world.spawnParticle(primary, center.clone().add(Math.cos(angle) * scale * .65, y, Math.sin(angle) * scale * .65), 1, .02, .03, .02, .01);
+                    }
+                } else if (school.equals("viento")) {
+                    for (int p = 0; p < 14; p++) {
+                        double angle = Math.PI * 2 * p / 14.0 + phase;
+                        world.spawnParticle(accent, center.clone().add(Math.cos(angle) * (.25 + frame * .13), .1 + p * .035, Math.sin(angle) * (.25 + frame * .13)), 1, 0, 0, 0, 0);
+                    }
+                } else if (school.equals("hielo")) {
+                    for (int arm = 0; arm < 6; arm++) {
+                        double angle = Math.PI * arm / 3.0 + phase * .18;
+                        world.spawnParticle(primary, center.clone().add(Math.cos(angle) * scale, .12 + (arm % 2) * .16, Math.sin(angle) * scale), 2, .02, .02, .02, 0);
+                    }
+                } else if (school.equals("agua")) {
+                    for (int p = 0; p < 16; p++) {
+                        double angle = Math.PI * 2 * p / 16.0 + phase;
+                        double radius = .35 + (p % 4) * .16;
+                        world.spawnParticle(accent, center.clone().add(Math.cos(angle) * radius, .1 + (p % 5) * .13, Math.sin(angle) * radius), 1, .025, .025, .025, .01);
+                    }
+                } else if (school.equals("rayo")) {
+                    for (int p = 0; p < 8; p++) {
+                        double angle = Math.PI * p / 4.0;
+                        org.bukkit.Location spark = center.clone().add(Math.cos(angle) * (frame % 2 == 0 ? .8 : .45), .2 + ((p + frame) % 3) * .22, Math.sin(angle) * (frame % 2 == 0 ? .8 : .45));
+                        world.spawnParticle(primary, spark, 2, .06, .08, .06, .04);
+                    }
+                } else if (school.equals("tierra")) {
+                    for (int p = 0; p < 8; p++) {
+                        double angle = Math.PI * 2 * p / 8.0;
+                        org.bukkit.Location shard = center.clone().add(Math.cos(angle) * .9, -.25 + frame * .07, Math.sin(angle) * .9);
+                        world.spawnParticle(primary, shard, 2, .07, .12, .07, .05, org.bukkit.Material.STONE.createBlockData());
+                    }
+                } else if (school.equals("abismo")) {
+                    for (int p = 0; p < 18; p++) {
+                        double angle = Math.PI * 2 * p / 18.0 - phase;
+                        double radius = .25 + ((p + frame) % 5) * .16;
+                        world.spawnParticle(primary, center.clone().add(Math.cos(angle) * radius, .12 + (p % 3) * .2, Math.sin(angle) * radius), 1, .015, .025, .015, .01);
+                    }
+                } else if (school.equals("luz")) {
+                    for (int p = 0; p < 10; p++) {
+                        double angle = Math.PI * 2 * p / 10.0;
+                        world.spawnParticle(accent, center.clone().add(Math.cos(angle) * .75, .15 + frame * .12, Math.sin(angle) * .75), 1, .02, .02, .02, .01);
+                    }
+                } else if (school.equals("tiempo")) {
+                    for (int p = 0; p < 20; p++) {
+                        double angle = Math.PI * 2 * p / 20.0 + phase;
+                        double radius = .35 + (p % 3) * .25;
+                        world.spawnParticle(primary, center.clone().add(Math.cos(angle) * radius, .2 + (p % 4) * .14, Math.sin(angle) * radius), 1, 0, 0, 0, 0);
+                    }
+                } else if (school.equals("ilusion")) {
+                    for (int side = -1; side <= 1; side += 2) {
+                        org.bukkit.Location echo = center.clone().add(side * (.55 + frame * .06), .15, 0);
+                        world.spawnParticle(primary, echo, 7, .12, .3, .12, .04);
+                        world.spawnParticle(accent, echo, 3, .08, .2, .08, .03);
+                    }
+                } else {
+                    for (int p = 0; p < 12; p++) {
+                        double angle = Math.PI * 2 * p / 12.0 + phase;
+                        world.spawnParticle(accent, center.clone().add(Math.cos(angle) * .7, .2 + (p % 4) * .13, Math.sin(angle) * .7), 1, .02, .02, .02, .01);
+                    }
+                }
+                frame++;
+            }
+        }.runTaskTimer(this, 1L, 1L);
     }
 
     private boolean executeAgilitySkill(Player player, String skillId) {
@@ -820,6 +956,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
             player.getWorld().spawnParticle(org.bukkit.Particle.FLASH, impact, 1, 0, 0, 0, 0);
             player.getWorld().playSound(impact, org.bukkit.Sound.ENTITY_GENERIC_EXPLODE, .8f, .65f);
         }
+        animateMagicSignature(player, impact, school, primary, accent, stage);
         return true;
     }
 
