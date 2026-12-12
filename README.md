@@ -17,3 +17,11 @@ El desarrollo funcional se realiza en `feature/characters-system`; este commit i
 - Habilidades activas y pasivas configurables.
 - Datos persistentes asociados al UUID.
 - API pública para integración con otros plugins.
+
+
+## Combat animation effects (0.4.0)
+
+- Physical class techniques use short, class-specific particle trails for lancer, monk/fighter, assassin/shadow, heavy-weapon, berserker and sword-style archetypes.
+- Magical schools use distinct animated signatures: fire spirals, wind vortices, ice spokes, water orbits, lightning branches, earth fragments, abyss rings, light rays, time rings and illusion echoes.
+- Animations run for a bounded number of server ticks, cancel automatically, and use vanilla Minecraft particles only. They do not replace blocks, add non-cubic world models, or require a client resource pack.
+- Effects are intentionally brief and particle counts are kept modest for Paper 1.21.4 servers.
