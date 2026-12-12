@@ -67,6 +67,11 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
                 Bukkit.getScheduler().runTask(AetheriumCharactersPlugin.this, () -> applyRaceBonuses(event.getPlayer()));
             }
         }, this);
+        Bukkit.getMessenger().registerIncomingPluginChannel(this, "aetherium:characters_skill", (channel, player, message) -> {
+            if (!channel.equals("aetherium:characters_skill") || message.length != 1) return;
+            int slot = message[0] & 0xFF;
+            if (slot >= 1 && slot <= 9) player.performCommand("habilidad usar " + slot);
+        });
         Bukkit.getServicesManager().register(CharactersProvider.class, this, this, ServicePriority.Normal);
         Bukkit.getOnlinePlayers().forEach(p -> energy.put(p.getUniqueId(), profiles.getInt("players." + p.getUniqueId() + ".energy", 100)));
         energyTask = Bukkit.getScheduler().runTaskTimer(this, () -> energy.replaceAll((uuid, value) -> Math.min(100, value + 2)), 20L, 20L);
@@ -77,6 +82,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         if (energyTask != null) energyTask.cancel();
         energy.forEach((uuid, value) -> profiles.set("players." + uuid + ".energy", value));
         saveProfiles();
+        Bukkit.getMessenger().unregisterIncomingPluginChannel(this);
         Bukkit.getServicesManager().unregister(CharactersProvider.class, this);
     }
 
