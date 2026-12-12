@@ -443,7 +443,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         String type = category.toLowerCase(Locale.ROOT);
         String id = skillId.toLowerCase(Locale.ROOT);
         String classId = getProfile(player.getUniqueId()).map(CharacterProfile::classId).orElse("");
-        if (type.contains("combate físico")) return executeMartialSkill(player, id);
+        if (type.contains("combate físico")) return executeMartialSkill(player, classId, id);
         if (type.contains("asesinos") || type.contains("exploradores")) return executeAgilitySkill(player, id);
         if (type.contains("magia")) return executeMagicSkill(player, classId, id);
         if (type.contains("sagradas") || type.contains("apoyo")) return executeHolySkill(player, id);
@@ -461,9 +461,10 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         return true;
     }
 
-    private boolean executeMartialSkill(Player player, String skillId) {
+    private boolean executeMartialSkill(Player player, String classId, String skillId) {
         LivingEntity target = nearestTarget(player, 5.5);
         String stage = skillStage(skillId);
+        String martialStyle = classId.toLowerCase(Locale.ROOT);
         org.bukkit.Location origin = player.getLocation();
         org.bukkit.util.Vector forward = origin.getDirection().setY(0).normalize();
         if (forward.lengthSquared() < .01) forward = new org.bukkit.util.Vector(0, 0, 1);
@@ -512,12 +513,31 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
                 return hit || true;
             }
             default -> {
-                player.setVelocity(forward.multiply(.65).setY(.12));
-                player.getWorld().spawnParticle(org.bukkit.Particle.SWEEP_ATTACK, origin.clone().add(0, 1, 0), 12, .45, .35, .45, .02);
+                if (martialStyle.contains("lancero")) {
+                    player.setVelocity(forward.multiply(1.15).setY(.08));
+                    player.getWorld().spawnParticle(org.bukkit.Particle.CRIT, origin.clone().add(forward.clone().multiply(1.2)).add(0, 1, 0), 18, .12, .2, .12, .08);
+                    player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_PLAYER_ATTACK_KNOCKBACK, .9f, 1.35f);
+                } else if (martialStyle.contains("luchador") || martialStyle.contains("monje")) {
+                    player.setVelocity(forward.multiply(.35).setY(.48));
+                    player.getWorld().spawnParticle(org.bukkit.Particle.CLOUD, origin, 22, .45, .15, .45, .12);
+                    player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_PLAYER_ATTACK_STRONG, 1f, .75f);
+                } else if (martialStyle.contains("berserker")) {
+                    player.setVelocity(forward.multiply(.8).setY(.16));
+                    player.getWorld().spawnParticle(org.bukkit.Particle.FLAME, origin.clone().add(0, 1, 0), 20, .5, .6, .5, .04);
+                    player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_RAVAGER_ATTACK, 1f, .8f);
+                } else if (martialStyle.contains("espadachin") || martialStyle.contains("duelista") || martialStyle.contains("danzacuchillas")) {
+                    org.bukkit.util.Vector side = new org.bukkit.util.Vector(-forward.getZ(), 0, forward.getX()).multiply(.35);
+                    player.setVelocity(forward.multiply(.65).add(side).setY(.1));
+                    player.getWorld().spawnParticle(org.bukkit.Particle.SWEEP_ATTACK, origin.clone().add(0, 1, 0), 20, .65, .4, .65, .03);
+                    player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1f, 1.4f);
+                } else {
+                    player.setVelocity(forward.multiply(.65).setY(.12));
+                    player.getWorld().spawnParticle(org.bukkit.Particle.SWEEP_ATTACK, origin.clone().add(0, 1, 0), 12, .45, .35, .45, .02);
+                    player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_PLAYER_ATTACK_STRONG, .9f, 1.1f);
+                }
                 player.getWorld().spawnParticle(org.bukkit.Particle.CRIT, origin.clone().add(0, 1, 0), 10, .3, .4, .3, .1);
-                player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_PLAYER_ATTACK_STRONG, .9f, 1.1f);
                 if (target == null) return true;
-                target.damage(6.0, player);
+                target.damage(martialStyle.contains("berserker") ? 8.0 : 6.0, player);
                 player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 60, 0, true, false, true));
                 return true;
             }
@@ -570,6 +590,15 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         if (id.contains("piro") || id.contains("fuego")) {
             primary = org.bukkit.Particle.FLAME; secondary = org.bukkit.Particle.SOUL_FIRE_FLAME;
             sound = org.bukkit.Sound.ENTITY_BLAZE_SHOOT; debuff = PotionEffectType.FIRE_RESISTANCE;
+        } else if (id.contains("aero") || id.contains("viento")) {
+            primary = org.bukkit.Particle.CLOUD; secondary = org.bukkit.Particle.SWEEP_ATTACK;
+            sound = org.bukkit.Sound.ENTITY_PHANTOM_FLAP; debuff = PotionEffectType.LEVITATION;
+        } else if (id.contains("elementalista")) {
+            if (stage.equals("proyectil")) { primary = org.bukkit.Particle.FLAME; secondary = org.bukkit.Particle.SOUL_FIRE_FLAME; }
+            else if (stage.equals("canalizacion")) { primary = org.bukkit.Particle.SNOWFLAKE; secondary = org.bukkit.Particle.END_ROD; }
+            else if (stage.equals("explosion")) { primary = org.bukkit.Particle.SPLASH; secondary = org.bukkit.Particle.BUBBLE; }
+            else if (stage.equals("dominio")) { primary = org.bukkit.Particle.ELECTRIC_SPARK; secondary = org.bukkit.Particle.ENCHANT; }
+            else { primary = org.bukkit.Particle.DRAGON_BREATH; secondary = org.bukkit.Particle.TOTEM_OF_UNDYING; }
         } else if (id.contains("crio") || id.contains("hielo")) {
             primary = org.bukkit.Particle.SNOWFLAKE; secondary = org.bukkit.Particle.END_ROD;
             sound = org.bukkit.Sound.BLOCK_GLASS_BREAK; debuff = PotionEffectType.SLOWNESS;
