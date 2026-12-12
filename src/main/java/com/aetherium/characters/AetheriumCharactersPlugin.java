@@ -1,6 +1,7 @@
 package com.aetherium.characters;
 
 import com.aetherium.characters.api.CharacterProfile;
+import com.aetherium.characters.api.CharacterAttributes;
 import com.aetherium.characters.api.CharactersProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
