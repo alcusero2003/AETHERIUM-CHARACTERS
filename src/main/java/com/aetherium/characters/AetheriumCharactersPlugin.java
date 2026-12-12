@@ -32,17 +32,36 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
     private YamlConfiguration profiles;
     private File profilesFile;
     private final Map<UUID, Integer> energy = new java.util.concurrent.ConcurrentHashMap<>();
-    private final Map<UUID, Long> skillCooldowns = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, Long> skillCooldowns = new java.util.concurrent.ConcurrentHashMap<>();
+    private YamlConfiguration skillTreeConfig;
     private BukkitTask energyTask;
 
     @Override public void onEnable() {
         saveResource("races.yml", false);
         saveResource("classes.yml", false);
+        saveResource("skill-trees.yml", false);
+        skillTreeConfig = YamlConfiguration.loadConfiguration(new File(getDataFolder(), "skill-trees.yml"));
         loadCatalog("races.yml", races);
         loadCatalog("classes.yml", classes);
         profilesFile = new File(getDataFolder(), "players.yml");
         profiles = YamlConfiguration.loadConfiguration(profilesFile);
         Bukkit.getPluginManager().registerEvents(new org.bukkit.event.Listener() {
+            @org.bukkit.event.EventHandler public void onMobDeath(org.bukkit.event.entity.EntityDeathEvent event) {
+                Player killer = event.getEntity().getKiller();
+                if (killer == null || event.getEntity() instanceof Player) return;
+                String root = "players." + killer.getUniqueId();
+                if (profiles.getString(root + ".class", "").isBlank()) return;
+                int xp = profiles.getInt(root + ".class_xp", 0) + 10;
+                profiles.set(root + ".class_xp", xp);
+                int oldLevel = profiles.getInt(root + ".class_level", 1);
+                int newLevel = Math.min(100, 1 + xp / 100);
+                if (newLevel > oldLevel) {
+                    profiles.set(root + ".class_level", newLevel);
+                    killer.sendMessage(ChatColor.GOLD + "¡Tu clase ha subido al nivel " + newLevel + "!");
+                    killer.sendMessage(ChatColor.GRAY + "Consulta /habilidad arbol para ver nuevas técnicas desbloqueadas.");
+                }
+                saveProfiles();
+            }
             @org.bukkit.event.EventHandler public void onJoin(PlayerJoinEvent event) {
                 energy.putIfAbsent(event.getPlayer().getUniqueId(), profiles.getInt("players." + event.getPlayer().getUniqueId() + ".energy", 100));
                 Bukkit.getScheduler().runTask(AetheriumCharactersPlugin.this, () -> applyRaceBonuses(event.getPlayer()));
@@ -203,18 +222,105 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
             player.sendMessage(ChatColor.YELLOW + "Usa /habilidad usar para activarla.");
             return true;
         }
-        if (!args[0].equalsIgnoreCase("usar")) { player.sendMessage(ChatColor.YELLOW + "Uso: /habilidad [info|usar]"); return true; }
+        if (args[0].equalsIgnoreCase("ranuras")) {
+            showSkillSlots(player);
+            return true;
+        }
+        if (args[0].equalsIgnoreCase("arbol")) {
+            showSkillTree(player, profile.classId());
+            return true;
+        }
+        if (args[0].equalsIgnoreCase("asignar") && args.length >= 3) {
+            assignSkill(player, profile.classId(), args[1], args[2]);
+            return true;
+        }
+        if (!args[0].equalsIgnoreCase("usar") || args.length < 2) {
+            player.sendMessage(ChatColor.YELLOW + "Uso: /habilidad [info|arbol|ranuras|asignar <1-9> <id>|usar <1-9>]");
+            return true;
+        }
+        int slot;
+        try { slot = Integer.parseInt(args[1]); } catch (NumberFormatException ex) {
+            player.sendMessage(ChatColor.RED + "La ranura debe ser un número del 1 al 9."); return true;
+        }
+        if (slot < 1 || slot > 9) { player.sendMessage(ChatColor.RED + "La ranura debe estar entre 1 y 9."); return true; }
+        String skillId = profiles.getString("players." + player.getUniqueId() + ".skill_slots." + slot, "");
+        if (skillId.isBlank()) { player.sendMessage(ChatColor.RED + "No tienes una habilidad asignada en la ranura " + slot + "."); return true; }
+        ConfigurationSection skill = skillSection(profile.classId(), skillId);
+        if (skill == null) { player.sendMessage(ChatColor.RED + "La habilidad asignada ya no existe."); return true; }
+        int level = profiles.getInt("players." + player.getUniqueId() + ".class_level", 1);
+        int required = skill.getInt("unlock_level", 1);
+        if (level < required) { player.sendMessage(ChatColor.RED + "Necesitas nivel de clase " + required + " para usarla."); return true; }
         UUID uuid = player.getUniqueId(); long now = System.currentTimeMillis();
-        long readyAt = skillCooldowns.getOrDefault(uuid, 0L);
+        String cooldownKey = uuid + ":" + skillId;
+        long readyAt = skillCooldowns.getOrDefault(cooldownKey, 0L);
         if (now < readyAt) { player.sendMessage(ChatColor.RED + "La habilidad se está recargando: " + ((readyAt - now + 999) / 1000) + " s."); return true; }
         int currentEnergy = energy.getOrDefault(uuid, 100);
-        if (currentEnergy < 25) { player.sendMessage(ChatColor.RED + "No tienes energía suficiente. Necesitas 25."); return true; }
+        int cost = skill.getInt("energy_cost", 25);
+        if (currentEnergy < cost) { player.sendMessage(ChatColor.RED + "No tienes energía suficiente. Necesitas " + cost + "."); return true; }
         if (!executeClassSkill(player, category)) { player.sendMessage(ChatColor.RED + "No hay un objetivo válido para esta habilidad."); return true; }
-        energy.put(uuid, currentEnergy - 25); skillCooldowns.put(uuid, now + 10_000L);
-        player.sendMessage(ChatColor.GOLD + "Habilidad activada: " + ChatColor.YELLOW + skillName + ChatColor.GRAY + " (-25 energía).");
+        int cooldown = skill.getInt("cooldown_seconds", 10);
+        energy.put(uuid, currentEnergy - cost); skillCooldowns.put(cooldownKey, now + cooldown * 1000L);
+        player.sendMessage(ChatColor.GOLD + "Habilidad activada: " + ChatColor.YELLOW + skill.getString("name", skillId) + ChatColor.GRAY + " (-" + cost + " energía).");
         return true;
     }
 
+
+    private ConfigurationSection skillSection(String classId, String skillId) {
+        ConfigurationSection classTree = skillTreeConfig.getConfigurationSection("classes." + classId);
+        if (classTree == null) return null;
+        for (Map<?, ?> raw : classTree.getMapList("skills")) {
+            if (skillId.equals(String.valueOf(raw.get("id")))) {
+                ConfigurationSection section = new org.bukkit.configuration.MemoryConfiguration();
+                raw.forEach((k, v) -> section.set(String.valueOf(k), v));
+                return section;
+            }
+        }
+        return null;
+    }
+
+    private void assignSkill(Player player, String classId, String slotText, String skillId) {
+        int slot;
+        try { slot = Integer.parseInt(slotText); } catch (NumberFormatException ex) {
+            player.sendMessage(ChatColor.RED + "La ranura debe ser un número del 1 al 9."); return;
+        }
+        if (slot < 1 || slot > 9) { player.sendMessage(ChatColor.RED + "La ranura debe estar entre 1 y 9."); return; }
+        ConfigurationSection skill = skillSection(classId, skillId);
+        if (skill == null) { player.sendMessage(ChatColor.RED + "Esa habilidad no pertenece a tu clase."); return; }
+        int level = profiles.getInt("players." + player.getUniqueId() + ".class_level", 1);
+        if (level < skill.getInt("unlock_level", 1)) {
+            player.sendMessage(ChatColor.RED + "Se desbloquea en el nivel " + skill.getInt("unlock_level", 1) + "."); return;
+        }
+        profiles.set("players." + player.getUniqueId() + ".skill_slots." + slot, skillId);
+        saveProfiles();
+        player.sendMessage(ChatColor.GREEN + "Ranura " + slot + ": " + skill.getString("name", skillId));
+    }
+
+    private void showSkillSlots(Player player) {
+        player.sendMessage(ChatColor.GOLD + "=== Tus 9 habilidades equipadas ===");
+        for (int i = 1; i <= 9; i++) {
+            String id = profiles.getString("players." + player.getUniqueId() + ".skill_slots." + i, "");
+            ConfigurationSection skill = id.isBlank() ? null :
+                    skillSection(profiles.getString("players." + player.getUniqueId() + ".class", ""), id);
+            player.sendMessage(ChatColor.YELLOW + "" + i + ". " + ChatColor.WHITE +
+                    (skill == null ? "Vacía" : skill.getString("name", id)));
+        }
+    }
+
+    private void showSkillTree(Player player, String classId) {
+        int level = profiles.getInt("players." + player.getUniqueId() + ".class_level", 1);
+        ConfigurationSection tree = skillTreeConfig.getConfigurationSection("classes." + classId);
+        if (tree == null) { player.sendMessage(ChatColor.RED + "No hay árbol de habilidades para tu clase."); return; }
+        player.sendMessage(ChatColor.GOLD + "=== Árbol de " + display(classes, classId) + " | Nivel " + level + " ===");
+        for (Map<?, ?> raw : tree.getMapList("skills")) {
+            String id = String.valueOf(raw.get("id"));
+            String name = String.valueOf(raw.get("name"));
+            int required = raw.get("unlock_level") instanceof Number n ? n.intValue() : 1;
+            player.sendMessage((level >= required ? ChatColor.GREEN : ChatColor.DARK_GRAY) +
+                    name + ChatColor.GRAY + " — nivel " + required + (level >= required ? " [DESBLOQUEADA]" : " [BLOQUEADA]"));
+            player.sendMessage(ChatColor.GRAY + "  /habilidad asignar <1-9> " + id);
+        }
+        player.sendMessage(ChatColor.AQUA + "Especializaciones disponibles desde nivel 15 y 25; se elige una vía.");
+    }
     private boolean executeClassSkill(Player player, String category) {
         String type = category.toLowerCase(Locale.ROOT);
         if (type.contains("combate físico")) {
