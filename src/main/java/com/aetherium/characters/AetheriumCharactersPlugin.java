@@ -267,7 +267,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         int currentEnergy = energy.getOrDefault(uuid, 100);
         int cost = skill.getInt("energy_cost", 25);
         if (currentEnergy < cost) { player.sendMessage(ChatColor.RED + "No tienes energía suficiente. Necesitas " + cost + "."); return true; }
-        if (!executeClassSkill(player, category)) { player.sendMessage(ChatColor.RED + "No hay un objetivo válido para esta habilidad."); return true; }
+        if (!executeClassSkill(player, category, skillId, skill)) { player.sendMessage(ChatColor.RED + "No hay un objetivo válido para esta habilidad."); return true; }
         int cooldown = skill.getInt("cooldown_seconds", 10);
         energy.put(uuid, currentEnergy - cost); skillCooldowns.put(cooldownKey, now + cooldown * 1000L);
         player.sendMessage(ChatColor.GOLD + "Habilidad activada: " + ChatColor.YELLOW + skill.getString("name", skillId) + ChatColor.GRAY + " (-" + cost + " energía).");
@@ -366,41 +366,245 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         String chosen = profiles.getString("players." + player.getUniqueId() + ".specialization", "");
         player.sendMessage(ChatColor.GRAY + "Elegida: " + (chosen.isBlank() ? "ninguna" : chosen));
     }
-    private boolean executeClassSkill(Player player, String category) {
+    /**
+     * Skill visuals are server-side vanilla particles/sounds, so every nearby player
+     * sees them without requiring a resource pack. Physical skills use distinct
+     * movement profiles instead of reusing the vanilla hand-swing animation.
+     */
+    private boolean executeClassSkill(Player player, String category, String skillId, ConfigurationSection skill) {
         String type = category.toLowerCase(Locale.ROOT);
-        if (type.contains("combate físico")) {
-            LivingEntity target = nearestTarget(player, 4.5); if (target == null) return false;
-            target.damage(6.0, player); player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 60, 0, true, false, true)); return true;
-        }
-        if (type.contains("asesinos") || type.contains("exploradores")) {
-            player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 80, 0, true, false, true));
-            player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 100, 1, true, false, true)); return true;
-        }
-        if (type.contains("magia")) {
-            LivingEntity target = nearestTarget(player, 12.0); if (target == null) return false;
-            target.damage(7.0, player); target.getWorld().strikeLightningEffect(target.getLocation()); return true;
-        }
-        if (type.contains("sagradas") || type.contains("apoyo")) {
-            boolean healed = false;
-            for (org.bukkit.entity.Entity entity : player.getNearbyEntities(6, 4, 6)) if (entity instanceof Player ally) {
-                double max = ally.getAttribute(Attribute.MAX_HEALTH).getValue();
-                if (ally.getHealth() < max) ally.setHealth(Math.min(max, ally.getHealth() + 6.0));
-                ally.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100, 0, true, false, true));
-                healed = true;
-            }
-            double max = player.getAttribute(Attribute.MAX_HEALTH).getValue();
-            if (player.getHealth() < max) { player.setHealth(Math.min(max, player.getHealth() + 6.0)); healed = true; }
-            return healed;
-        }
-        if (type.contains("invocación") || type.contains("control")) {
-            LivingEntity target = nearestTarget(player, 8.0); if (target == null) return false;
-            target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 2, true, true, true)); target.damage(2.0, player); return true;
-        }
+        String id = skillId.toLowerCase(Locale.ROOT);
+        String classId = getProfile(player.getUniqueId()).map(CharacterProfile::classId).orElse("");
+        if (type.contains("combate físico")) return executeMartialSkill(player, id);
+        if (type.contains("asesinos") || type.contains("exploradores")) return executeAgilitySkill(player, id);
+        if (type.contains("magia")) return executeMagicSkill(player, classId, id);
+        if (type.contains("sagradas") || type.contains("apoyo")) return executeHolySkill(player, id);
+        if (type.contains("invocación") || type.contains("control")) return executeControlSkill(player, id);
         if (type.contains("oficio") || type.contains("utilidad")) {
+            player.getWorld().spawnParticle(org.bukkit.Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1, 0), 18, .6, .8, .6, .02);
+            player.getWorld().playSound(player.getLocation(), org.bukkit.Sound.BLOCK_BEACON_POWER_SELECT, .8f, 1.4f);
             player.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, 240, 1, true, false, true));
-            player.addPotionEffect(new PotionEffect(PotionEffectType.LUCK, 240, 0, true, false, true)); return true;
+            player.addPotionEffect(new PotionEffect(PotionEffectType.LUCK, 240, 0, true, false, true));
+            return true;
         }
-        player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 100, 0, true, false, true)); return true;
+        player.getWorld().spawnParticle(org.bukkit.Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1, 0), 30, .7, 1, .7, .1);
+        player.getWorld().playSound(player.getLocation(), org.bukkit.Sound.ITEM_TOTEM_USE, .7f, 1.2f);
+        player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 100, 0, true, false, true));
+        return true;
+    }
+
+    private boolean executeMartialSkill(Player player, String skillId) {
+        LivingEntity target = nearestTarget(player, 5.5);
+        String stage = skillStage(skillId);
+        org.bukkit.Location origin = player.getLocation();
+        org.bukkit.util.Vector forward = origin.getDirection().setY(0).normalize();
+        if (forward.lengthSquared() < .01) forward = new org.bukkit.util.Vector(0, 0, 1);
+
+        switch (stage) {
+            case "guardia" -> {
+                player.getWorld().spawnParticle(org.bukkit.Particle.SWEEP_ATTACK, origin.clone().add(0, 1, 0), 14, .8, .5, .8, .02);
+                player.getWorld().spawnParticle(org.bukkit.Particle.CRIT, origin.clone().add(0, 1, 0), 20, .65, .8, .65, .12);
+                player.getWorld().playSound(origin, org.bukkit.Sound.ITEM_SHIELD_BLOCK, 1f, .8f);
+                player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 80, 1, true, false, true));
+                return true;
+            }
+            case "contraataque" -> {
+                org.bukkit.util.Vector side = new org.bukkit.util.Vector(-forward.getZ(), 0, forward.getX()).multiply(.8);
+                player.setVelocity(side.add(forward.multiply(.35)).setY(.12));
+                player.getWorld().spawnParticle(org.bukkit.Particle.CLOUD, origin, 18, .35, .25, .35, .08);
+                player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1f, 1.35f);
+                if (target != null) {
+                    target.damage(7.0, player);
+                    target.getWorld().spawnParticle(org.bukkit.Particle.CRIT, target.getLocation().add(0, 1, 0), 16, .4, .5, .4, .15);
+                }
+                return true;
+            }
+            case "ruptura" -> {
+                player.setVelocity(forward.multiply(1.25).setY(.28));
+                player.getWorld().spawnParticle(org.bukkit.Particle.SWEEP_ATTACK, origin.clone().add(0, 1, 0), 24, .9, .55, .9, .03);
+                player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1f, .7f);
+                if (target != null) {
+                    target.damage(9.0, player);
+                    target.setVelocity(target.getLocation().toVector().subtract(origin.toVector()).normalize().multiply(.9).setY(.28));
+                }
+                return true;
+            }
+            case "tecnica_suprema" -> {
+                player.getWorld().spawnParticle(org.bukkit.Particle.SWEEP_ATTACK, origin.clone().add(0, 1, 0), 42, 1.5, .7, 1.5, .04);
+                player.getWorld().spawnParticle(org.bukkit.Particle.CRIT, origin.clone().add(0, 1, 0), 35, 1.2, .8, 1.2, .18);
+                player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1f, .55f);
+                boolean hit = false;
+                for (org.bukkit.entity.Entity entity : player.getNearbyEntities(3.5, 2.5, 3.5)) {
+                    if (entity instanceof LivingEntity victim && !(victim instanceof Player)) {
+                        victim.damage(10.0, player);
+                        hit = true;
+                    }
+                }
+                player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 100, 1, true, false, true));
+                return hit || true;
+            }
+            default -> {
+                player.setVelocity(forward.multiply(.65).setY(.12));
+                player.getWorld().spawnParticle(org.bukkit.Particle.SWEEP_ATTACK, origin.clone().add(0, 1, 0), 12, .45, .35, .45, .02);
+                player.getWorld().spawnParticle(org.bukkit.Particle.CRIT, origin.clone().add(0, 1, 0), 10, .3, .4, .3, .1);
+                player.getWorld().playSound(origin, org.bukkit.Sound.ENTITY_PLAYER_ATTACK_STRONG, .9f, 1.1f);
+                if (target == null) return true;
+                target.damage(6.0, player);
+                player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 60, 0, true, false, true));
+                return true;
+            }
+        }
+    }
+
+    private boolean executeAgilitySkill(Player player, String skillId) {
+        org.bukkit.Location loc = player.getLocation();
+        org.bukkit.util.Vector direction = loc.getDirection().normalize();
+        String stage = skillStage(skillId);
+        if (stage.equals("acecho") || stage.equals("paso_definitivo")) {
+            player.setVelocity(direction.multiply(stage.equals("paso_definitivo") ? 1.45 : .9).setY(.12));
+            player.getWorld().spawnParticle(org.bukkit.Particle.PORTAL, loc, 30, .35, .6, .35, .25);
+            player.getWorld().playSound(loc, org.bukkit.Sound.ENTITY_ENDERMAN_TELEPORT, .8f, 1.4f);
+            player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 60, 0, true, false, true));
+        } else if (stage.equals("evasión")) {
+            org.bukkit.util.Vector side = new org.bukkit.util.Vector(-direction.getZ(), 0, direction.getX()).multiply(1.1);
+            player.setVelocity(side.setY(.2));
+            player.getWorld().spawnParticle(org.bukkit.Particle.CLOUD, loc, 24, .4, .5, .4, .08);
+            player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 80, 1, true, false, true));
+        } else if (stage.equals("marca")) {
+            LivingEntity target = nearestTarget(player, 12);
+            if (target == null) return false;
+            target.getWorld().spawnParticle(org.bukkit.Particle.GLOW, target.getLocation().add(0, 1, 0), 24, .4, .7, .4, .03);
+            target.getWorld().playSound(target.getLocation(), org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_CHIME, .8f, 1.6f);
+            target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 100, 0, true, false, true));
+            target.damage(4.0, player);
+        } else {
+            LivingEntity target = nearestTarget(player, 5);
+            if (target != null) {
+                player.setVelocity(direction.multiply(1.1).setY(.18));
+                target.damage(8.0, player);
+                target.getWorld().spawnParticle(org.bukkit.Particle.CRIT, target.getLocation().add(0, 1, 0), 20, .4, .5, .4, .15);
+            }
+        }
+        return true;
+    }
+
+    private boolean executeMagicSkill(Player player, String classId, String skillId) {
+        LivingEntity target = nearestTarget(player, 14);
+        if (target == null) return false;
+        String stage = skillStage(skillId);
+        org.bukkit.Location start = player.getEyeLocation();
+        org.bukkit.util.Vector direction = target.getEyeLocation().toVector().subtract(start.toVector()).normalize();
+        String id = classId.toLowerCase(Locale.ROOT);
+        org.bukkit.Particle primary = org.bukkit.Particle.ENCHANT;
+        org.bukkit.Particle secondary = org.bukkit.Particle.END_ROD;
+        org.bukkit.Sound sound = org.bukkit.Sound.ENTITY_EVOKER_CAST_SPELL;
+        PotionEffectType debuff = PotionEffectType.WEAKNESS;
+        if (id.contains("piro") || id.contains("fuego")) {
+            primary = org.bukkit.Particle.FLAME; secondary = org.bukkit.Particle.SOUL_FIRE_FLAME;
+            sound = org.bukkit.Sound.ENTITY_BLAZE_SHOOT; debuff = PotionEffectType.FIRE_RESISTANCE;
+        } else if (id.contains("crio") || id.contains("hielo")) {
+            primary = org.bukkit.Particle.SNOWFLAKE; secondary = org.bukkit.Particle.END_ROD;
+            sound = org.bukkit.Sound.BLOCK_GLASS_BREAK; debuff = PotionEffectType.SLOWNESS;
+        } else if (id.contains("hidro") || id.contains("agua")) {
+            primary = org.bukkit.Particle.SPLASH; secondary = org.bukkit.Particle.BUBBLE;
+            sound = org.bukkit.Sound.ITEM_TRIDENT_RIPTIDE_1; debuff = PotionEffectType.SLOWNESS;
+        } else if (id.contains("electro") || id.contains("rayo")) {
+            primary = org.bukkit.Particle.ELECTRIC_SPARK; secondary = org.bukkit.Particle.CRIT;
+            sound = org.bukkit.Sound.ENTITY_LIGHTNING_BOLT_THUNDER; debuff = PotionEffectType.SLOWNESS;
+        } else if (id.contains("geo") || id.contains("tierra")) {
+            primary = org.bukkit.Particle.BLOCK; secondary = org.bukkit.Particle.CLOUD;
+            sound = org.bukkit.Sound.BLOCK_STONE_BREAK; debuff = PotionEffectType.SLOWNESS;
+        } else if (id.contains("nigro") || id.contains("brujo") || id.contains("oscuro")) {
+            primary = org.bukkit.Particle.SOUL_FIRE_FLAME; secondary = org.bukkit.Particle.DRAGON_BREATH;
+            sound = org.bukkit.Sound.ENTITY_WITHER_SHOOT; debuff = PotionEffectType.WITHER;
+        } else if (id.contains("luz") || id.contains("sagrado")) {
+            primary = org.bukkit.Particle.END_ROD; secondary = org.bukkit.Particle.TOTEM_OF_UNDYING;
+            sound = org.bukkit.Sound.BLOCK_BEACON_ACTIVATE; debuff = PotionEffectType.GLOWING;
+        } else if (id.contains("crono") || id.contains("tiempo")) {
+            primary = org.bukkit.Particle.REVERSE_PORTAL; secondary = org.bukkit.Particle.ENCHANT;
+            sound = org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_RESONATE; debuff = PotionEffectType.SLOWNESS;
+        } else if (id.contains("ilusion")) {
+            primary = org.bukkit.Particle.WITCH; secondary = org.bukkit.Particle.PORTAL;
+            sound = org.bukkit.Sound.ENTITY_ILLUSIONER_CAST_SPELL; debuff = PotionEffectType.BLINDNESS;
+        }
+
+        int count = stage.equals("tecnica_suprema") ? 65 : stage.equals("ruptura") ? 42 : 26;
+        double spread = stage.equals("tecnica_suprema") ? .85 : .45;
+        for (double t = 0; t < 1.0; t += .055) {
+            org.bukkit.Location point = start.clone().add(direction.clone().multiply(t * start.distance(target.getEyeLocation())));
+            player.getWorld().spawnParticle(primary, point, 2, spread * .18, spread * .18, spread * .18, .015);
+        }
+        org.bukkit.Location impact = target.getLocation().add(0, 1, 0);
+        target.getWorld().spawnParticle(primary, impact, count, spread, spread, spread, .12);
+        target.getWorld().spawnParticle(secondary, impact, Math.max(12, count / 2), spread * .7, spread * .8, spread * .7, .08);
+        target.getWorld().playSound(impact, sound, 1f, stage.equals("tecnica_suprema") ? .65f : 1.1f);
+        double damage = stage.equals("tecnica_suprema") ? 13 : stage.equals("ruptura") ? 10 : 7;
+        target.damage(damage, player);
+        if (debuff == PotionEffectType.FIRE_RESISTANCE) target.setFireTicks(80);
+        else if (debuff == PotionEffectType.WITHER) target.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 60, 0, true, true, true));
+        else if (debuff == PotionEffectType.GLOWING) target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 100, 0, true, true, true));
+        else target.addPotionEffect(new PotionEffect(debuff, 60, stage.equals("tecnica_suprema") ? 1 : 0, true, true, true));
+        if (stage.equals("tecnica_suprema")) {
+            player.getWorld().spawnParticle(org.bukkit.Particle.FLASH, impact, 1, 0, 0, 0, 0);
+            player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 60, 0, true, false, true));
+        }
+        return true;
+    }
+
+    private boolean executeHolySkill(Player player, String skillId) {
+        String stage = skillStage(skillId);
+        org.bukkit.Location center = player.getLocation();
+        int radius = stage.equals("tecnica_suprema") ? 9 : 6;
+        boolean affected = false;
+        for (org.bukkit.entity.Entity entity : player.getNearbyEntities(radius, 4, radius)) {
+            if (entity instanceof Player ally) {
+                org.bukkit.Location at = ally.getLocation().add(0, 1, 0);
+                ally.getWorld().spawnParticle(org.bukkit.Particle.END_ROD, at, 22, .6, .8, .6, .05);
+                ally.getWorld().spawnParticle(org.bukkit.Particle.HEART, at, 5, .4, .7, .4, .02);
+                double max = ally.getAttribute(Attribute.MAX_HEALTH).getValue();
+                ally.setHealth(Math.min(max, ally.getHealth() + (stage.equals("tecnica_suprema") ? 10 : 6)));
+                ally.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 120, 1, true, false, true));
+                affected = true;
+            }
+        }
+        double max = player.getAttribute(Attribute.MAX_HEALTH).getValue();
+        if (player.getHealth() < max || stage.equals("tecnica_suprema")) {
+            player.setHealth(Math.min(max, player.getHealth() + 6));
+            player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 120, 1, true, false, true));
+            affected = true;
+        }
+        player.getWorld().spawnParticle(org.bukkit.Particle.TOTEM_OF_UNDYING, center.add(0, 1, 0), 35, 1.2, 1, 1.2, .08);
+        player.getWorld().playSound(center, org.bukkit.Sound.BLOCK_BEACON_POWER_SELECT, 1f, 1.3f);
+        return affected || true;
+    }
+
+    private boolean executeControlSkill(Player player, String skillId) {
+        LivingEntity target = nearestTarget(player, 12);
+        if (target == null) return false;
+        String stage = skillStage(skillId);
+        org.bukkit.Location at = target.getLocation().add(0, .2, 0);
+        target.getWorld().spawnParticle(org.bukkit.Particle.REVERSE_PORTAL, at, stage.equals("tecnica_suprema") ? 55 : 28, .7, .8, .7, .12);
+        target.getWorld().spawnParticle(org.bukkit.Particle.SOUL, at, 18, .5, .8, .5, .05);
+        target.getWorld().playSound(at, org.bukkit.Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, .8f, .7f);
+        target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, stage.equals("tecnica_suprema") ? 3 : 1, true, true, true));
+        target.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 80, 0, true, false, true));
+        target.damage(stage.equals("tecnica_suprema") ? 8 : 3, player);
+        if (stage.equals("ruptura") || stage.equals("tecnica_suprema")) {
+            target.setVelocity(new org.bukkit.util.Vector(0, .45, 0));
+        }
+        return true;
+    }
+
+    private String skillStage(String skillId) {
+        if (skillId.endsWith("_guardia")) return "guardia";
+        if (skillId.endsWith("_contraataque")) return "contraataque";
+        if (skillId.endsWith("_ruptura")) return "ruptura";
+        if (skillId.endsWith("_tecnica_suprema")) return "tecnica_suprema";
+        if (skillId.endsWith("_acecho")) return "acecho";
+        if (skillId.endsWith("_evasión") || skillId.endsWith("_evasion")) return "evasión";
+        if (skillId.endsWith("_marca")) return "marca";
+        if (skillId.endsWith("_paso_definitivo")) return "paso_definitivo";
+        return "ataque";
     }
 
     private LivingEntity nearestTarget(Player player, double range) {
