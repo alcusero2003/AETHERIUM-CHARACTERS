@@ -15,6 +15,10 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.NamespacedKey;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -27,6 +31,9 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
     private final Map<String, ConfigurationSection> classes = new LinkedHashMap<>();
     private YamlConfiguration profiles;
     private File profilesFile;
+    private final Map<UUID, Integer> energy = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Long> skillCooldowns = new java.util.concurrent.ConcurrentHashMap<>();
+    private BukkitTask energyTask;
 
     @Override public void onEnable() {
         saveResource("races.yml", false);
@@ -37,14 +44,19 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         profiles = YamlConfiguration.loadConfiguration(profilesFile);
         Bukkit.getPluginManager().registerEvents(new org.bukkit.event.Listener() {
             @org.bukkit.event.EventHandler public void onJoin(PlayerJoinEvent event) {
+                energy.putIfAbsent(event.getPlayer().getUniqueId(), profiles.getInt("players." + event.getPlayer().getUniqueId() + ".energy", 100));
                 Bukkit.getScheduler().runTask(AetheriumCharactersPlugin.this, () -> applyRaceBonuses(event.getPlayer()));
             }
         }, this);
         Bukkit.getServicesManager().register(CharactersProvider.class, this, this, ServicePriority.Normal);
+        Bukkit.getOnlinePlayers().forEach(p -> energy.put(p.getUniqueId(), profiles.getInt("players." + p.getUniqueId() + ".energy", 100)));
+        energyTask = Bukkit.getScheduler().runTaskTimer(this, () -> energy.replaceAll((uuid, value) -> Math.min(100, value + 2)), 20L, 20L);
         getLogger().info("AETHERIUM-CHARACTERS activo: " + races.size() + " razas y " + classes.size() + " clases.");
     }
 
     @Override public void onDisable() {
+        if (energyTask != null) energyTask.cancel();
+        energy.forEach((uuid, value) -> profiles.set("players." + uuid + ".energy", value));
         saveProfiles();
         Bukkit.getServicesManager().unregister(CharactersProvider.class, this);
     }
@@ -145,6 +157,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         String cmd = command.getName().toLowerCase(Locale.ROOT);
         if (cmd.equals("personaje")) return showProfile(sender);
+        if (cmd.equals("habilidad")) return handleSkillCommand(sender, args);
         if (!(sender instanceof Player player)) {
             sender.sendMessage("Este comando requiere un jugador.");
             return true;
@@ -173,6 +186,93 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         }
         sender.sendMessage(ChatColor.YELLOW + "Uso: /" + cmd + " [lista|info <id>|elegir <id>]");
         return true;
+    }
+
+    private boolean handleSkillCommand(CommandSender sender, String[] args) {
+        if (!(sender instanceof Player player)) { sender.sendMessage("Este comando requiere un jugador."); return true; }
+        CharacterProfile profile = getProfile(player.getUniqueId()).orElse(null);
+        if (profile == null || profile.classId().isBlank()) { player.sendMessage(ChatColor.RED + "Primero debes elegir una clase con /clase elegir <id>."); return true; }
+        ConfigurationSection clazz = classes.get(profile.classId());
+        if (clazz == null) { player.sendMessage(ChatColor.RED + "No se pudo cargar tu clase."); return true; }
+        String category = clazz.getString("category", "");
+        String skillName = skillName(profile.classId(), clazz);
+        if (args.length == 0 || args[0].equalsIgnoreCase("info")) {
+            player.sendMessage(ChatColor.GOLD + "Habilidad de clase: " + ChatColor.YELLOW + skillName);
+            player.sendMessage(ChatColor.GRAY + skillDescription(category));
+            player.sendMessage(ChatColor.GRAY + "Energía: " + energy.getOrDefault(player.getUniqueId(), 100) + "/100 | Coste: 25 | Enfriamiento: 10 s");
+            player.sendMessage(ChatColor.YELLOW + "Usa /habilidad usar para activarla.");
+            return true;
+        }
+        if (!args[0].equalsIgnoreCase("usar")) { player.sendMessage(ChatColor.YELLOW + "Uso: /habilidad [info|usar]"); return true; }
+        UUID uuid = player.getUniqueId(); long now = System.currentTimeMillis();
+        long readyAt = skillCooldowns.getOrDefault(uuid, 0L);
+        if (now < readyAt) { player.sendMessage(ChatColor.RED + "La habilidad se está recargando: " + ((readyAt - now + 999) / 1000) + " s."); return true; }
+        int currentEnergy = energy.getOrDefault(uuid, 100);
+        if (currentEnergy < 25) { player.sendMessage(ChatColor.RED + "No tienes energía suficiente. Necesitas 25."); return true; }
+        if (!executeClassSkill(player, category)) { player.sendMessage(ChatColor.RED + "No hay un objetivo válido para esta habilidad."); return true; }
+        energy.put(uuid, currentEnergy - 25); skillCooldowns.put(uuid, now + 10_000L);
+        player.sendMessage(ChatColor.GOLD + "Habilidad activada: " + ChatColor.YELLOW + skillName + ChatColor.GRAY + " (-25 energía).");
+        return true;
+    }
+
+    private boolean executeClassSkill(Player player, String category) {
+        String type = category.toLowerCase(Locale.ROOT);
+        if (type.contains("combate físico")) {
+            LivingEntity target = nearestTarget(player, 4.5); if (target == null) return false;
+            target.damage(6.0, player); player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 60, 0, true, false, true)); return true;
+        }
+        if (type.contains("asesinos") || type.contains("exploradores")) {
+            player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 80, 0, true, false, true));
+            player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 100, 1, true, false, true)); return true;
+        }
+        if (type.contains("magia")) {
+            LivingEntity target = nearestTarget(player, 12.0); if (target == null) return false;
+            target.damage(7.0, player); target.getWorld().strikeLightningEffect(target.getLocation()); return true;
+        }
+        if (type.contains("sagradas") || type.contains("apoyo")) {
+            boolean healed = false;
+            for (org.bukkit.entity.Entity entity : player.getNearbyEntities(6, 4, 6)) if (entity instanceof Player ally) {
+                double max = ally.getAttribute(Attribute.MAX_HEALTH).getValue();
+                if (ally.getHealth() < max) { ally.setHealth(Math.min(max, ally.getHealth() + 6.0)); healed = true; }
+                ally.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100, 0, true, false, true));
+            }
+            double max = player.getAttribute(Attribute.MAX_HEALTH).getValue();
+            if (player.getHealth() < max) { player.setHealth(Math.min(max, player.getHealth() + 6.0)); healed = true; }
+            return healed;
+        }
+        if (type.contains("invocación") || type.contains("control")) {
+            LivingEntity target = nearestTarget(player, 8.0); if (target == null) return false;
+            target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 100, 2, true, true, true)); target.damage(2.0, player); return true;
+        }
+        if (type.contains("oficio") || type.contains("utilidad")) {
+            player.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, 240, 1, true, false, true));
+            player.addPotionEffect(new PotionEffect(PotionEffectType.LUCK, 240, 0, true, false, true)); return true;
+        }
+        player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 100, 0, true, false, true)); return true;
+    }
+
+    private LivingEntity nearestTarget(Player player, double range) {
+        return player.getNearbyEntities(range, range, range).stream()
+                .filter(entity -> entity instanceof LivingEntity && !(entity instanceof Player))
+                .map(entity -> (LivingEntity) entity)
+                .filter(entity -> entity.getLocation().distanceSquared(player.getLocation()) <= range * range)
+                .min(Comparator.comparingDouble(entity -> entity.getLocation().distanceSquared(player.getLocation())))
+                .orElse(null);
+    }
+
+    private String skillName(String id, ConfigurationSection clazz) {
+        return clazz.getString("active", clazz.getString("name", id)).replaceAll(":.*$", "");
+    }
+
+    private String skillDescription(String category) {
+        String type = category.toLowerCase(Locale.ROOT);
+        if (type.contains("combate físico")) return "Golpe de combate: daña al enemigo cercano y aumenta brevemente tu fuerza.";
+        if (type.contains("asesinos") || type.contains("exploradores")) return "Paso oculto: invisibilidad y velocidad durante unos instantes.";
+        if (type.contains("magia")) return "Descarga arcana: impacta a un enemigo cercano con daño mágico.";
+        if (type.contains("sagradas") || type.contains("apoyo")) return "Bendición: restaura vida y aplica regeneración a aliados cercanos.";
+        if (type.contains("invocación") || type.contains("control")) return "Sello de contención: ralentiza y hiere a un enemigo cercano.";
+        if (type.contains("oficio") || type.contains("utilidad")) return "Concentración: mejora temporalmente la eficiencia y la suerte.";
+        return "Guardia firme: concede resistencia temporal.";
     }
 
     private boolean showProfile(CommandSender sender) {
