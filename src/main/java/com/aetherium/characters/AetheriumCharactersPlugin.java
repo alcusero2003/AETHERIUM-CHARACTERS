@@ -230,12 +230,16 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
             showSkillTree(player, profile.classId());
             return true;
         }
+        if (args[0].equalsIgnoreCase("especializar") && args.length >= 2) {
+            chooseSpecialization(player, profile.classId(), args[1]);
+            return true;
+        }
         if (args[0].equalsIgnoreCase("asignar") && args.length >= 3) {
             assignSkill(player, profile.classId(), args[1], args[2]);
             return true;
         }
         if (!args[0].equalsIgnoreCase("usar") || args.length < 2) {
-            player.sendMessage(ChatColor.YELLOW + "Uso: /habilidad [info|arbol|ranuras|asignar <1-9> <id>|usar <1-9>]");
+            player.sendMessage(ChatColor.YELLOW + "Uso: /habilidad [info|arbol|ranuras|especializar <id>|asignar <1-9> <id>|usar <1-9>]");
             return true;
         }
         int slot;
@@ -306,6 +310,32 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         }
     }
 
+    private void chooseSpecialization(Player player, String classId, String specializationId) {
+        String root = "players." + player.getUniqueId();
+        ConfigurationSection tree = skillTreeConfig.getConfigurationSection("classes." + classId);
+        if (tree == null) { player.sendMessage(ChatColor.RED + "No existe el árbol de tu clase."); return; }
+        int level = profiles.getInt(root + ".class_level", 1);
+        for (Map<?, ?> raw : tree.getMapList("specializations")) {
+            if (!specializationId.equals(String.valueOf(raw.get("id")))) continue;
+            int required = raw.get("unlock_level") instanceof Number n ? n.intValue() : 15;
+            if (level < required) {
+                player.sendMessage(ChatColor.RED + "Esta especialización se desbloquea en el nivel " + required + ".");
+                return;
+            }
+            String chosen = profiles.getString(root + ".specialization", "");
+            if (!chosen.isBlank() && !chosen.equals(specializationId)) {
+                player.sendMessage(ChatColor.RED + "Ya elegiste una especialización. No puedes cambiarla todavía.");
+                return;
+            }
+            profiles.set(root + ".specialization", specializationId);
+            saveProfiles();
+            player.sendMessage(ChatColor.GOLD + "Especialización elegida: " + ChatColor.YELLOW + raw.get("name"));
+            player.sendMessage(ChatColor.GRAY + String.valueOf(raw.get("bonus")));
+            return;
+        }
+        player.sendMessage(ChatColor.RED + "Esa especialización no pertenece a tu clase.");
+    }
+
     private void showSkillTree(Player player, String classId) {
         int level = profiles.getInt("players." + player.getUniqueId() + ".class_level", 1);
         ConfigurationSection tree = skillTreeConfig.getConfigurationSection("classes." + classId);
@@ -319,7 +349,16 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
                     name + ChatColor.GRAY + " — nivel " + required + (level >= required ? " [DESBLOQUEADA]" : " [BLOQUEADA]"));
             player.sendMessage(ChatColor.GRAY + "  /habilidad asignar <1-9> " + id);
         }
-        player.sendMessage(ChatColor.AQUA + "Especializaciones disponibles desde nivel 15 y 25; se elige una vía.");
+        player.sendMessage(ChatColor.AQUA + "Especializaciones:");
+        for (Map<?, ?> raw : tree.getMapList("specializations")) {
+            String id = String.valueOf(raw.get("id"));
+            String name = String.valueOf(raw.get("name"));
+            int required = raw.get("unlock_level") instanceof Number n ? n.intValue() : 15;
+            player.sendMessage((level >= required ? ChatColor.GREEN : ChatColor.DARK_GRAY) +
+                    name + ChatColor.GRAY + " — nivel " + required + " | /habilidad especializar " + id);
+        }
+        String chosen = profiles.getString("players." + player.getUniqueId() + ".specialization", "");
+        player.sendMessage(ChatColor.GRAY + "Elegida: " + (chosen.isBlank() ? "ninguna" : chosen));
     }
     private boolean executeClassSkill(Player player, String category) {
         String type = category.toLowerCase(Locale.ROOT);
