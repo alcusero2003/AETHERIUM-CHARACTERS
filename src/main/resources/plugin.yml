@@ -1,0 +1,24 @@
+name: AETHERIUM-CHARACTERS
+version: 0.4.4
+main: com.aetherium.characters.AetheriumCharactersPlugin
+api-version: '1.21'
+author: AETHERIUM
+description: Sistema independiente de razas, clases, atributos y habilidades de AETHERIUM.
+commands:
+  raza:
+    description: Consulta o selecciona tu raza.
+    usage: /raza [lista|info <id>|elegir <id>]
+  clase:
+    description: Consulta o selecciona tu clase.
+    usage: /clase [lista|info <id>|elegir <id>]
+  personaje:
+    description: Muestra tu configuración de personaje.
+    usage: /personaje
+  habilidad:
+    description: Consulta y activa la habilidad de tu clase.
+    usage: /habilidad [info|menu|arbol|ranuras|especializar <id>|asignar <1-9> <id>|usar <1-9>]
+permissions:
+  aetherium.characters.admin:
+    default: op
+  aetherium.characters.select:
+    default: true

@@ -1,0 +1,601 @@
+entries:
+  - id: humano
+    name: "Humano"
+    category: "Humanos"
+    description: "Linaje humano con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: humano_del_alba
+    name: "Humano del Alba"
+    category: "Humanos"
+    description: "Linaje humano del alba con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: humano_del_crepusculo
+    name: "Humano del Crepúsculo"
+    category: "Humanos"
+    description: "Linaje humano del crepúsculo con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: humano_errante
+    name: "Humano Errante"
+    category: "Humanos"
+    description: "Linaje humano errante con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: humano_imperial
+    name: "Humano Imperial"
+    category: "Humanos"
+    description: "Linaje humano imperial con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: humano_del_norte
+    name: "Humano del Norte"
+    category: "Humanos"
+    description: "Linaje humano del norte con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: humano_del_sur
+    name: "Humano del Sur"
+    category: "Humanos"
+    description: "Linaje humano del sur con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: humano_del_este
+    name: "Humano del Este"
+    category: "Humanos"
+    description: "Linaje humano del este con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: humano_del_oeste
+    name: "Humano del Oeste"
+    category: "Humanos"
+    description: "Linaje humano del oeste con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: humano_astral
+    name: "Humano Astral"
+    category: "Humanos"
+    description: "Linaje humano astral con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: humano_runico
+    name: "Humano Rúnico"
+    category: "Humanos"
+    description: "Linaje humano rúnico con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: humano_solar
+    name: "Humano Solar"
+    category: "Humanos"
+    description: "Linaje humano solar con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: humano_lunar
+    name: "Humano Lunar"
+    category: "Humanos"
+    description: "Linaje humano lunar con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: humano_abisal
+    name: "Humano Abisal"
+    category: "Humanos"
+    description: "Linaje humano abisal con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: humano_salvaje
+    name: "Humano Salvaje"
+    category: "Humanos"
+    description: "Linaje humano salvaje con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: humano_nomada
+    name: "Humano Nómada"
+    category: "Humanos"
+    description: "Linaje humano nómada con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: humano_de_cristal
+    name: "Humano de Cristal"
+    category: "Humanos"
+    description: "Linaje humano de cristal con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: humano_de_ceniza
+    name: "Humano de Ceniza"
+    category: "Humanos"
+    description: "Linaje humano de ceniza con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: humano_de_acero
+    name: "Humano de Acero"
+    category: "Humanos"
+    description: "Linaje humano de acero con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: humano_primordial
+    name: "Humano Primordial"
+    category: "Humanos"
+    description: "Linaje humano primordial con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: elfo_silvano
+    name: "Elfo Silvano"
+    category: "Élficos y feéricos"
+    description: "Linaje elfo silvano con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: elfo_lunar
+    name: "Elfo Lunar"
+    category: "Élficos y feéricos"
+    description: "Linaje elfo lunar con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: elfo_solar
+    name: "Elfo Solar"
+    category: "Élficos y feéricos"
+    description: "Linaje elfo solar con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: elfo_nocturno
+    name: "Elfo Nocturno"
+    category: "Élficos y feéricos"
+    description: "Linaje elfo nocturno con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: elfo_estelar
+    name: "Elfo Estelar"
+    category: "Élficos y feéricos"
+    description: "Linaje elfo estelar con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: elfo_del_rocio
+    name: "Elfo del Rocío"
+    category: "Élficos y feéricos"
+    description: "Linaje elfo del rocío con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: elfo_de_las_nieves
+    name: "Elfo de las Nieves"
+    category: "Élficos y feéricos"
+    description: "Linaje elfo de las nieves con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: elfo_del_bosque_antiguo
+    name: "Elfo del Bosque Antiguo"
+    category: "Élficos y feéricos"
+    description: "Linaje elfo del bosque antiguo con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: elfo_umbrio
+    name: "Elfo Umbrío"
+    category: "Élficos y feéricos"
+    description: "Linaje elfo umbrío con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: elfo_runico
+    name: "Elfo Rúnico"
+    category: "Élficos y feéricos"
+    description: "Linaje elfo rúnico con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: hada_del_polen
+    name: "Hada del Polen"
+    category: "Élficos y feéricos"
+    description: "Linaje hada del polen con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: hada_boreal
+    name: "Hada Boreal"
+    category: "Élficos y feéricos"
+    description: "Linaje hada boreal con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: hada_ignea
+    name: "Hada Ígnea"
+    category: "Élficos y feéricos"
+    description: "Linaje hada ígnea con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: silfide
+    name: "Sílfide"
+    category: "Élficos y feéricos"
+    description: "Linaje sílfide con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: driade
+    name: "Dríade"
+    category: "Élficos y feéricos"
+    description: "Linaje dríade con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: demonio_carmesi
+    name: "Demonio Carmesí"
+    category: "Infernales"
+    description: "Linaje demonio carmesí con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: demonio_de_las_sombras
+    name: "Demonio de las Sombras"
+    category: "Infernales"
+    description: "Linaje demonio de las sombras con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: demonio_igneo
+    name: "Demonio Ígneo"
+    category: "Infernales"
+    description: "Linaje demonio ígneo con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: demonio_abisal
+    name: "Demonio Abisal"
+    category: "Infernales"
+    description: "Linaje demonio abisal con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: demonio_de_hielo
+    name: "Demonio de Hielo"
+    category: "Infernales"
+    description: "Linaje demonio de hielo con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: demonio_de_la_ira
+    name: "Demonio de la Ira"
+    category: "Infernales"
+    description: "Linaje demonio de la ira con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: demonio_de_la_codicia
+    name: "Demonio de la Codicia"
+    category: "Infernales"
+    description: "Linaje demonio de la codicia con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: demonio_de_la_peste
+    name: "Demonio de la Peste"
+    category: "Infernales"
+    description: "Linaje demonio de la peste con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: incubo
+    name: "Íncubo"
+    category: "Infernales"
+    description: "Linaje íncubo con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: sucubo
+    name: "Súcubo"
+    category: "Infernales"
+    description: "Linaje súcubo con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: diablillo_de_brasa
+    name: "Diablillo de Brasa"
+    category: "Infernales"
+    description: "Linaje diablillo de brasa con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: senor_infernal
+    name: "Señor Infernal"
+    category: "Infernales"
+    description: "Linaje señor infernal con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: heraldo_del_vacio
+    name: "Heraldo del Vacío"
+    category: "Infernales"
+    description: "Linaje heraldo del vacío con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: tiefling
+    name: "Tiefling"
+    category: "Infernales"
+    description: "Linaje tiefling con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: oni
+    name: "Oni"
+    category: "Infernales"
+    description: "Linaje oni con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: angel_guardian
+    name: "Ángel Guardián"
+    category: "Celestiales y espirituales"
+    description: "Linaje ángel guardián con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: angel_serafin
+    name: "Ángel Serafín"
+    category: "Celestiales y espirituales"
+    description: "Linaje ángel serafín con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: angel_caido
+    name: "Ángel Caído"
+    category: "Celestiales y espirituales"
+    description: "Linaje ángel caído con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: querubin
+    name: "Querubín"
+    category: "Celestiales y espirituales"
+    description: "Linaje querubín con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: virtud_celestial
+    name: "Virtud Celestial"
+    category: "Celestiales y espirituales"
+    description: "Linaje virtud celestial con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: espiritu_del_viento
+    name: "Espíritu del Viento"
+    category: "Celestiales y espirituales"
+    description: "Linaje espíritu del viento con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: espiritu_del_agua
+    name: "Espíritu del Agua"
+    category: "Celestiales y espirituales"
+    description: "Linaje espíritu del agua con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: espiritu_del_fuego
+    name: "Espíritu del Fuego"
+    category: "Celestiales y espirituales"
+    description: "Linaje espíritu del fuego con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: espiritu_de_la_tierra
+    name: "Espíritu de la Tierra"
+    category: "Celestiales y espirituales"
+    description: "Linaje espíritu de la tierra con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: espiritu_del_rayo
+    name: "Espíritu del Rayo"
+    category: "Celestiales y espirituales"
+    description: "Linaje espíritu del rayo con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: espiritu_del_bosque
+    name: "Espíritu del Bosque"
+    category: "Celestiales y espirituales"
+    description: "Linaje espíritu del bosque con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: espiritu_ancestral
+    name: "Espíritu Ancestral"
+    category: "Celestiales y espirituales"
+    description: "Linaje espíritu ancestral con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: fantasma_errante
+    name: "Fantasma Errante"
+    category: "Celestiales y espirituales"
+    description: "Linaje fantasma errante con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: espectro_de_luz
+    name: "Espectro de Luz"
+    category: "Celestiales y espirituales"
+    description: "Linaje espectro de luz con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: alma_reencarnada
+    name: "Alma Reencarnada"
+    category: "Celestiales y espirituales"
+    description: "Linaje alma reencarnada con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: draconico_rojo
+    name: "Dracónico Rojo"
+    category: "Dracónicos y bestiales"
+    description: "Linaje dracónico rojo con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: draconico_azul
+    name: "Dracónico Azul"
+    category: "Dracónicos y bestiales"
+    description: "Linaje dracónico azul con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: draconico_verde
+    name: "Dracónico Verde"
+    category: "Dracónicos y bestiales"
+    description: "Linaje dracónico verde con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: draconico_negro
+    name: "Dracónico Negro"
+    category: "Dracónicos y bestiales"
+    description: "Linaje dracónico negro con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: draconico_blanco
+    name: "Dracónico Blanco"
+    category: "Dracónicos y bestiales"
+    description: "Linaje dracónico blanco con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: draconico_dorado
+    name: "Dracónico Dorado"
+    category: "Dracónicos y bestiales"
+    description: "Linaje dracónico dorado con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: draconico_de_tormenta
+    name: "Dracónico de Tormenta"
+    category: "Dracónicos y bestiales"
+    description: "Linaje dracónico de tormenta con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: draconico_de_cristal
+    name: "Dracónico de Cristal"
+    category: "Dracónicos y bestiales"
+    description: "Linaje dracónico de cristal con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: hombre_lobo
+    name: "Hombre Lobo"
+    category: "Dracónicos y bestiales"
+    description: "Linaje hombre lobo con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: hombre_tigre
+    name: "Hombre Tigre"
+    category: "Dracónicos y bestiales"
+    description: "Linaje hombre tigre con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: hombre_zorro
+    name: "Hombre Zorro"
+    category: "Dracónicos y bestiales"
+    description: "Linaje hombre zorro con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: hombre_cuervo
+    name: "Hombre Cuervo"
+    category: "Dracónicos y bestiales"
+    description: "Linaje hombre cuervo con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: hombre_oso
+    name: "Hombre Oso"
+    category: "Dracónicos y bestiales"
+    description: "Linaje hombre oso con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: hombre_ciervo
+    name: "Hombre Ciervo"
+    category: "Dracónicos y bestiales"
+    description: "Linaje hombre ciervo con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: hombre_serpiente
+    name: "Hombre Serpiente"
+    category: "Dracónicos y bestiales"
+    description: "Linaje hombre serpiente con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: elemental_de_llama
+    name: "Elemental de Llama"
+    category: "Elementales"
+    description: "Linaje elemental de llama con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: elemental_de_marea
+    name: "Elemental de Marea"
+    category: "Elementales"
+    description: "Linaje elemental de marea con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: elemental_de_roca
+    name: "Elemental de Roca"
+    category: "Elementales"
+    description: "Linaje elemental de roca con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: elemental_de_vendaval
+    name: "Elemental de Vendaval"
+    category: "Elementales"
+    description: "Linaje elemental de vendaval con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: elemental_de_escarcha
+    name: "Elemental de Escarcha"
+    category: "Elementales"
+    description: "Linaje elemental de escarcha con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: elemental_de_trueno
+    name: "Elemental de Trueno"
+    category: "Elementales"
+    description: "Linaje elemental de trueno con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: elemental_de_magma
+    name: "Elemental de Magma"
+    category: "Elementales"
+    description: "Linaje elemental de magma con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: elemental_de_arena
+    name: "Elemental de Arena"
+    category: "Elementales"
+    description: "Linaje elemental de arena con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: elemental_de_raices
+    name: "Elemental de Raíces"
+    category: "Elementales"
+    description: "Linaje elemental de raíces con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: elemental_de_luz
+    name: "Elemental de Luz"
+    category: "Elementales"
+    description: "Linaje elemental de luz con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: primordial_del_tiempo
+    name: "Primordial del Tiempo"
+    category: "Ancestrales y cósmicas"
+    description: "Linaje primordial del tiempo con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: primordial_del_espacio
+    name: "Primordial del Espacio"
+    category: "Ancestrales y cósmicas"
+    description: "Linaje primordial del espacio con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: primordial_del_caos
+    name: "Primordial del Caos"
+    category: "Ancestrales y cósmicas"
+    description: "Linaje primordial del caos con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: primordial_del_orden
+    name: "Primordial del Orden"
+    category: "Ancestrales y cósmicas"
+    description: "Linaje primordial del orden con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: hijo_de_las_estrellas
+    name: "Hijo de las Estrellas"
+    category: "Ancestrales y cósmicas"
+    description: "Linaje hijo de las estrellas con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
+  - id: hija_de_la_nebulosa
+    name: "Hija de la Nebulosa"
+    category: "Ancestrales y cósmicas"
+    description: "Linaje hija de la nebulosa con herencia y cultura propias."
+    bonus: vitalidad
+    passive: "Resonancia ancestral"
+  - id: nacido_del_cometa
+    name: "Nacido del Cometa"
+    category: "Ancestrales y cósmicas"
+    description: "Linaje nacido del cometa con herencia y cultura propias."
+    bonus: agilidad
+    passive: "Resonancia ancestral"
+  - id: nacido_del_eclipse
+    name: "Nacido del Eclipse"
+    category: "Ancestrales y cósmicas"
+    description: "Linaje nacido del eclipse con herencia y cultura propias."
+    bonus: afinidad_magica
+    passive: "Resonancia ancestral"
+  - id: heraldo_de_la_constelacion
+    name: "Heraldo de la Constelación"
+    category: "Ancestrales y cósmicas"
+    description: "Linaje heraldo de la constelación con herencia y cultura propias."
+    bonus: resistencia
+    passive: "Resonancia ancestral"
+  - id: descendiente_de_eon
+    name: "Descendiente de Eón"
+    category: "Ancestrales y cósmicas"
+    description: "Linaje descendiente de eón con herencia y cultura propias."
+    bonus: percepcion
+    passive: "Resonancia ancestral"
