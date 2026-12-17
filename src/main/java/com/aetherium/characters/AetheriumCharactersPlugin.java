@@ -23,7 +23,8 @@ public final class AetheriumCharactersPlugin extends JavaPlugin {
         provider = ranks::rankOf;
         getServer().getServicesManager().register(AdventurerRankProvider.class, provider, this, ServicePriority.Normal);
         if (getCommand("aerank") != null) getCommand("aerank").setExecutor(this::onRankCommand);
-        getLogger().info("AETHERIUM-CHARACTERS 0.1.0 habilitado; API de rangos registrada.");
+        new com.aetherium.characters.profile.PlayerProfileService(this).register();
+        getLogger().info("AETHERIUM-CHARACTERS 0.5.0 habilitado; API de rangos y perfiles extendidos registrados.");
     }
 
     @Override public void onDisable() {
