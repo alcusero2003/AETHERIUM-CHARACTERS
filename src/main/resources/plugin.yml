@@ -1,0 +1,14 @@
+name: AETHERIUM-CHARACTERS
+version: 0.1.0
+main: com.aetherium.characters.AetheriumCharactersPlugin
+api-version: '1.21'
+authors: [AETHERIUM]
+description: Progresión de personajes y proveedor autoritativo de rangos de aventurero.
+commands:
+  aerank:
+    description: Consulta o administra el rango de aventurero.
+    usage: /aerank [info|set <jugador> <rango>]
+permissions:
+  aetherium.characters.rank.admin:
+    description: Permite asignar rangos de aventurero.
+    default: op
