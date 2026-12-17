@@ -1,0 +1,6 @@
+name: AETHERIUM-CHARACTERS
+version: 0.1.0
+main: com.aetherium.characters.AetheriumCharactersPlugin
+api-version: '1.21'
+authors: [AETHERIUM]
+description: Razas, clases, perfiles, habilidades y progreso de aventurero.
