@@ -1,5 +1,5 @@
 name: AETHERIUM-CHARACTERS
-version: 0.1.0
+version: 0.5.0
 main: com.aetherium.characters.AetheriumCharactersPlugin
 api-version: '1.21'
 authors: [AETHERIUM]
@@ -8,7 +8,14 @@ commands:
   aerank:
     description: Consulta o administra el rango de aventurero.
     usage: /aerank [info|set <jugador> <rango>]
+  aeperfil:
+    description: Consulta o administra el perfil extendido (pactos, títulos, rango, facción, gremio, dinero).
+    usage: /aeperfil [jugador acción ...]
 permissions:
   aetherium.characters.rank.admin:
     description: Permite asignar rangos de aventurero.
+    default: op
+
+  aetherium.characters.admin:
+    description: Permite administrar perfiles extendidos de jugadores.
     default: op
