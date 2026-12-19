@@ -25,12 +25,8 @@ public final class EvolutionEngine implements CommandExecutor,TabCompleter,Liste
  public EvolutionEngine(JavaPlugin plugin){this.plugin=plugin;reload();}
  public void reload(){File f=new File(plugin.getDataFolder(),"evolutions.yml");if(!f.exists())plugin.saveResource("evolutions.yml",false);config=YamlConfiguration.loadConfiguration(f);}
  @EventHandler public void quit(PlayerQuitEvent e){cooldown.remove(e.getPlayer().getUniqueId());energy.remove(e.getPlayer().getUniqueId());energyTick.remove(e.getPlayer().getUniqueId());}
- private int stat(Player p,String name){
-  Plugin core=Bukkit.getPluginManager().getPlugin("AetheriumCoreAPI");
-  if(core==null||!core.isEnabled())return 0;
-  try{Object value=core.getClass().getMethod("characterAttribute",UUID.class,String.class).invoke(core,p.getUniqueId(),name);return value instanceof Number n?Math.max(0,Math.min(100,n.intValue())):0;}
-  catch(ReflectiveOperationException e){return 0;}
- }
+ private int stat(Player p,String name){ return CharacterBridge.stat(p,name); }
+
  void catalog(Player p,List<String[]> rows){
   var root=config.getConfigurationSection("skills");if(root==null)return;
   String current=CharacterBridge.field(p,"evolution");
@@ -43,12 +39,21 @@ public final class EvolutionEngine implements CommandExecutor,TabCompleter,Liste
  @Override public boolean onCommand(CommandSender sender,Command cmd,String alias,String[] args){
   if(!(sender instanceof Player p)){sender.sendMessage("Solo jugadores.");return true;}
   String evolution=CharacterBridge.field(p,"evolution").trim().toLowerCase(Locale.ROOT);
+  if(args.length>0&&args[0].equalsIgnoreCase("choose")){
+   if(args.length!=2){p.sendMessage("§eUso: /evolution choose <id>");return true;}
+   if(!CharacterBridge.chooseEvolution(p,args[1])){p.sendMessage("§cEsa evolución no está disponible para tu clase actual.");return true;}
+   p.sendMessage("§dEvolución seleccionada: §f"+args[1]);return true;
+  }
+  if(args.length>0&&args[0].equalsIgnoreCase("clear")){
+   if(!CharacterBridge.clearEvolution(p)){p.sendMessage("§cNo se pudo limpiar la evolución.");return true;}
+   p.sendMessage("§7Evolución eliminada.");return true;
+  }
   if(args.length==0||args[0].equalsIgnoreCase("info")){
    p.sendMessage("§dEvolucion: "+(evolution.isBlank()?"ninguna":evolution)+" §7| /evolution skill");
    if(!evolution.isBlank()){ConfigurationSection info=config.getConfigurationSection("skills."+evolution);if(info!=null)p.sendMessage("§7Habilidad: "+info.getString("name",evolution)+" | Energia "+info.getInt("cost",20)+" | Espera "+info.getInt("cooldown-seconds",12)+"s");}
    return true;
   }
-  if(!args[0].equalsIgnoreCase("skill")){p.sendMessage("§7Uso: /evolution skill");return true;}
+  if(!args[0].equalsIgnoreCase("skill")){p.sendMessage("§7Uso: /evolution info | choose <id> | clear | skill");return true;}
   if(evolution.isBlank()){p.sendMessage("§cPrimero debes evolucionar tu clase.");return true;}
   ConfigurationSection skill=config.getConfigurationSection("skills."+evolution);
   if(skill==null){p.sendMessage("§cEsta evolucion no tiene habilidad configurada.");return true;}
@@ -136,7 +141,9 @@ public final class EvolutionEngine implements CommandExecutor,TabCompleter,Liste
   return true;
  }
  @Override public List<String> onTabComplete(CommandSender sender,Command command,String alias,String[] args){
-  return args.length==1?List.of("info","skill").stream().filter(x->x.startsWith(args[0].toLowerCase(Locale.ROOT))).toList():List.of();
+  if(args.length==1)return List.of("info","choose","clear","skill").stream().filter(x->x.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+  if(args.length==2&&args[0].equalsIgnoreCase("choose")){ConfigurationSection root=config.getConfigurationSection("skills");if(root==null)return List.of();return root.getKeys(false).stream().filter(id->CharacterBridge.chooseEvolutionPreview(sender,id)).filter(id->id.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();}
+  return List.of();
  }
 }
 
