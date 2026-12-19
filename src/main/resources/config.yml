@@ -3,8 +3,8 @@ settings:
   minimum-cooldown-ticks: 10
   allow-pvp-skills: false
   maximum-particle-count-per-cast: 50
-  integrate-npc-abilities: true
-  integrate-core-api: true
+  integrate-npc-abilities: false
+  integrate-core-api: false
 skills:
   celestial_guard:
     enabled: false
