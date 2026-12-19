@@ -3,6 +3,7 @@ package com.aetherium.skills;
 import com.aetherium.characters.AetheriumCharactersPlugin;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
 import java.util.Locale;
@@ -49,6 +50,12 @@ final class CharacterBridge {
     static boolean chooseEvolution(Player player, String evolutionId) {
         AetheriumCharactersPlugin api = characters();
         return api != null && api.setCharacterEvolution(player.getUniqueId(), evolutionId);
+    }
+
+    static boolean chooseEvolutionPreview(CommandSender sender, String evolutionId) {
+        if (!(sender instanceof Player player)) return false;
+        AetheriumCharactersPlugin api = characters();
+        return api != null && api.canChooseEvolution(player.getUniqueId(), evolutionId);
     }
 
     static boolean clearEvolution(Player player) {
