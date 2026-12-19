@@ -32,6 +32,7 @@ public final class EvolutionEngine implements CommandExecutor,TabCompleter,Liste
   String current=CharacterBridge.field(p,"evolution");
   for(String id:root.getKeys(false)){
    var e=root.getConfigurationSection(id);if(e==null)continue;
+   if(!id.equals(current)&&!CharacterBridge.chooseEvolutionPreview(p,id))continue;
    rows.add(new String[]{"evolution:"+id,e.getString("name",id),String.valueOf(id.equals(current)),
     "Evolución "+id.replace('_',' '),"Energía "+e.getInt("cost",20)+" · "+e.getInt("cooldown-seconds",12)+" s"});
   }
