@@ -1,0 +1,564 @@
+settings:
+  allow-pvp: true
+  allow-neutral-targets: true
+  max-particles: 24
+skills:
+  espadachin_arcano:
+    name: "Espadachin Arcano"
+    effect: damage
+    stat: strength
+    discipline: arcano
+    power: 2
+    cost: 15
+    cooldown-seconds: 8
+    particles: 12
+  espada_ignea:
+    name: "Espada Ignea"
+    effect: slow
+    stat: agility
+    discipline: fuego
+    power: 3
+    cost: 20
+    cooldown-seconds: 10
+    particles: 16
+  caballero_umbrio:
+    name: "Caballero Umbrio"
+    effect: shield
+    stat: vitality
+    discipline: oscuro
+    power: 4
+    cost: 25
+    cooldown-seconds: 12
+    particles: 20
+  arquero_elemental:
+    name: "Arquero Elemental"
+    effect: heal
+    stat: intellect
+    discipline: elemental
+    power: 5
+    cost: 30
+    cooldown-seconds: 14
+    particles: 24
+  guardabosques_espiritual:
+    name: "Guardabosques Espiritual"
+    effect: speed
+    stat: spirit
+    discipline: naturaleza
+    power: 2
+    cost: 15
+    cooldown-seconds: 16
+    particles: 12
+  segador_nocturno:
+    name: "Segador Nocturno"
+    effect: weakness
+    stat: precision
+    discipline: oscuro
+    power: 3
+    cost: 20
+    cooldown-seconds: 8
+    particles: 16
+  bastion_runico:
+    name: "Bastion Runico"
+    effect: knockback
+    stat: defense
+    discipline: defensa
+    power: 4
+    cost: 25
+    cooldown-seconds: 10
+    particles: 20
+  mago_de_batalla:
+    name: "Mago de Batalla"
+    effect: damage
+    stat: crit
+    discipline: esgrima
+    power: 5
+    cost: 30
+    cooldown-seconds: 12
+    particles: 24
+  conjurador_de_bestias:
+    name: "Conjurador de Bestias"
+    effect: slow
+    stat: resilience
+    discipline: invocacion
+    power: 2
+    cost: 15
+    cooldown-seconds: 14
+    particles: 12
+  exorcista:
+    name: "Exorcista"
+    effect: shield
+    stat: haste
+    discipline: divino
+    power: 3
+    cost: 20
+    cooldown-seconds: 16
+    particles: 16
+  maestro_del_chi:
+    name: "Maestro del Chi"
+    effect: heal
+    stat: control
+    discipline: espiritual
+    power: 4
+    cost: 25
+    cooldown-seconds: 8
+    particles: 20
+  lancero_astral:
+    name: "Lancero Astral"
+    effect: speed
+    stat: luck
+    discipline: arcano
+    power: 5
+    cost: 30
+    cooldown-seconds: 10
+    particles: 24
+  senor_de_espectros:
+    name: "Senor de Espectros"
+    effect: weakness
+    stat: strength
+    discipline: oscuro
+    power: 2
+    cost: 15
+    cooldown-seconds: 12
+    particles: 12
+  guardian_celestial:
+    name: "Guardian Celestial"
+    effect: knockback
+    stat: agility
+    discipline: divino
+    power: 3
+    cost: 20
+    cooldown-seconds: 14
+    particles: 16
+  guerrero_alquimico:
+    name: "Guerrero Alquimico"
+    effect: damage
+    stat: vitality
+    discipline: alquimia
+    power: 4
+    cost: 25
+    cooldown-seconds: 16
+    particles: 20
+  templario_de_escarcha:
+    name: "Templario de Escarcha"
+    effect: slow
+    stat: intellect
+    discipline: hielo
+    power: 5
+    cost: 30
+    cooldown-seconds: 8
+    particles: 24
+  cazador_de_tormentas:
+    name: "Cazador de Tormentas"
+    effect: shield
+    stat: spirit
+    discipline: rayo
+    power: 2
+    cost: 15
+    cooldown-seconds: 10
+    particles: 12
+  tejedor_de_suenos:
+    name: "Tejedor de Suenos"
+    effect: heal
+    stat: precision
+    discipline: ilusiones
+    power: 3
+    cost: 20
+    cooldown-seconds: 12
+    particles: 16
+  duelista_celestial:
+    name: "Duelista Celestial"
+    effect: speed
+    stat: defense
+    discipline: divino
+    power: 4
+    cost: 25
+    cooldown-seconds: 14
+    particles: 20
+  oraculo_de_vida:
+    name: "Oraculo de Vida"
+    effect: weakness
+    stat: crit
+    discipline: naturaleza
+    power: 5
+    cost: 30
+    cooldown-seconds: 16
+    particles: 24
+  berserker_runico:
+    name: "Berserker Runico"
+    effect: knockback
+    stat: resilience
+    discipline: defensa
+    power: 2
+    cost: 15
+    cooldown-seconds: 8
+    particles: 12
+  espadachin_del_vacio:
+    name: "Espadachin del Vacio"
+    effect: damage
+    stat: haste
+    discipline: ilusiones
+    power: 3
+    cost: 20
+    cooldown-seconds: 10
+    particles: 16
+  cazador_de_almas:
+    name: "Cazador de Almas"
+    effect: slow
+    stat: control
+    discipline: oscuro
+    power: 4
+    cost: 25
+    cooldown-seconds: 12
+    particles: 20
+  arquero_celestial:
+    name: "Arquero Celestial"
+    effect: shield
+    stat: luck
+    discipline: divino
+    power: 5
+    cost: 30
+    cooldown-seconds: 14
+    particles: 24
+  danzante_de_dagas:
+    name: "Danzante de Dagas"
+    effect: heal
+    stat: strength
+    discipline: esgrima
+    power: 2
+    cost: 15
+    cooldown-seconds: 16
+    particles: 12
+  asesino_fantasma:
+    name: "Asesino Fantasma"
+    effect: speed
+    stat: agility
+    discipline: ilusiones
+    power: 3
+    cost: 20
+    cooldown-seconds: 8
+    particles: 16
+  hechicero_del_caos:
+    name: "Hechicero del Caos"
+    effect: weakness
+    stat: vitality
+    discipline: fuego
+    power: 4
+    cost: 25
+    cooldown-seconds: 10
+    particles: 20
+  cronista_arcano:
+    name: "Cronista Arcano"
+    effect: knockback
+    stat: intellect
+    discipline: ilusiones
+    power: 5
+    cost: 30
+    cooldown-seconds: 12
+    particles: 24
+  invocador_celestial:
+    name: "Invocador Celestial"
+    effect: damage
+    stat: spirit
+    discipline: divino
+    power: 2
+    cost: 15
+    cooldown-seconds: 14
+    particles: 12
+  chaman_del_bosque:
+    name: "Chaman del Bosque"
+    effect: slow
+    stat: precision
+    discipline: naturaleza
+    power: 3
+    cost: 20
+    cooldown-seconds: 16
+    particles: 16
+  lancero_de_escarcha:
+    name: "Lancero de Escarcha"
+    effect: shield
+    stat: defense
+    discipline: hielo
+    power: 4
+    cost: 25
+    cooldown-seconds: 8
+    particles: 20
+  sacerdote_de_las_estrellas:
+    name: "Sacerdote de las Estrellas"
+    effect: heal
+    stat: crit
+    discipline: arcano
+    power: 5
+    cost: 30
+    cooldown-seconds: 10
+    particles: 24
+  furia_abisal:
+    name: "Furia Abisal"
+    effect: speed
+    stat: resilience
+    discipline: oscuro
+    power: 2
+    cost: 15
+    cooldown-seconds: 12
+    particles: 12
+  furia_de_cenizas:
+    name: "Furia de Cenizas"
+    effect: weakness
+    stat: haste
+    discipline: fuego
+    power: 3
+    cost: 20
+    cooldown-seconds: 14
+    particles: 16
+  hoja_de_loto:
+    name: "Hoja de Loto"
+    effect: knockback
+    stat: control
+    discipline: espiritual
+    power: 4
+    cost: 25
+    cooldown-seconds: 16
+    particles: 20
+  filo_de_trueno:
+    name: "Filo de Trueno"
+    effect: damage
+    stat: luck
+    discipline: rayo
+    power: 5
+    cost: 30
+    cooldown-seconds: 8
+    particles: 24
+  caballero_del_alba:
+    name: "Caballero del Alba"
+    effect: slow
+    stat: strength
+    discipline: divino
+    power: 2
+    cost: 15
+    cooldown-seconds: 10
+    particles: 12
+  caballero_de_la_niebla:
+    name: "Caballero de la Niebla"
+    effect: shield
+    stat: agility
+    discipline: ilusiones
+    power: 3
+    cost: 20
+    cooldown-seconds: 12
+    particles: 16
+  guardian_de_raices:
+    name: "Guardian de Raices"
+    effect: heal
+    stat: vitality
+    discipline: naturaleza
+    power: 4
+    cost: 25
+    cooldown-seconds: 14
+    particles: 20
+  centinela_estelar:
+    name: "Centinela Estelar"
+    effect: speed
+    stat: intellect
+    discipline: arcano
+    power: 5
+    cost: 30
+    cooldown-seconds: 16
+    particles: 24
+  duelista_de_llamas:
+    name: "Duelista de Llamas"
+    effect: weakness
+    stat: spirit
+    discipline: fuego
+    power: 2
+    cost: 15
+    cooldown-seconds: 8
+    particles: 12
+  samurai_de_escarcha:
+    name: "Samurai de Escarcha"
+    effect: knockback
+    stat: precision
+    discipline: hielo
+    power: 3
+    cost: 20
+    cooldown-seconds: 10
+    particles: 16
+  ronin_del_eclipse:
+    name: "Ronin del Eclipse"
+    effect: damage
+    stat: defense
+    discipline: oscuro
+    power: 4
+    cost: 25
+    cooldown-seconds: 12
+    particles: 20
+  gladiador_runico:
+    name: "Gladiador Runico"
+    effect: slow
+    stat: crit
+    discipline: defensa
+    power: 5
+    cost: 30
+    cooldown-seconds: 14
+    particles: 24
+  punos_de_tormenta:
+    name: "Punos de Tormenta"
+    effect: shield
+    stat: resilience
+    discipline: rayo
+    power: 2
+    cost: 15
+    cooldown-seconds: 16
+    particles: 12
+  ninja_espectral:
+    name: "Ninja Espectral"
+    effect: heal
+    stat: haste
+    discipline: ilusiones
+    power: 3
+    cost: 20
+    cooldown-seconds: 8
+    particles: 16
+  cazador_de_quimeras:
+    name: "Cazador de Quimeras"
+    effect: speed
+    stat: control
+    discipline: invocacion
+    power: 4
+    cost: 25
+    cooldown-seconds: 10
+    particles: 20
+  ballestero_alquimico:
+    name: "Ballestero Alquimico"
+    effect: weakness
+    stat: luck
+    discipline: alquimia
+    power: 5
+    cost: 30
+    cooldown-seconds: 12
+    particles: 24
+  tirador_astral:
+    name: "Tirador Astral"
+    effect: knockback
+    stat: strength
+    discipline: arcano
+    power: 2
+    cost: 15
+    cooldown-seconds: 14
+    particles: 12
+  explorador_de_espiritus:
+    name: "Explorador de Espiritus"
+    effect: damage
+    stat: agility
+    discipline: espiritual
+    power: 3
+    cost: 20
+    cooldown-seconds: 16
+    particles: 16
+  rastreador_de_sombras:
+    name: "Rastreador de Sombras"
+    effect: slow
+    stat: vitality
+    discipline: oscuro
+    power: 4
+    cost: 25
+    cooldown-seconds: 8
+    particles: 20
+  druida_de_lunas:
+    name: "Druida de Lunas"
+    effect: shield
+    stat: intellect
+    discipline: arcano
+    power: 5
+    cost: 30
+    cooldown-seconds: 10
+    particles: 24
+  chaman_de_ancestros:
+    name: "Chaman de Ancestros"
+    effect: heal
+    stat: spirit
+    discipline: espiritual
+    power: 2
+    cost: 15
+    cooldown-seconds: 12
+    particles: 12
+  elementalista_primordial:
+    name: "Elementalista Primordial"
+    effect: speed
+    stat: precision
+    discipline: naturaleza
+    power: 3
+    cost: 20
+    cooldown-seconds: 14
+    particles: 16
+  piromante_del_fenix:
+    name: "Piromante del Fenix"
+    effect: weakness
+    stat: defense
+    discipline: invocacion
+    power: 4
+    cost: 25
+    cooldown-seconds: 16
+    particles: 20
+  criomante_del_invierno:
+    name: "Criomante del Invierno"
+    effect: knockback
+    stat: crit
+    discipline: defensa
+    power: 5
+    cost: 30
+    cooldown-seconds: 8
+    particles: 24
+  electromante_del_cielo:
+    name: "Electromante del Cielo"
+    effect: damage
+    stat: resilience
+    discipline: divino
+    power: 2
+    cost: 15
+    cooldown-seconds: 10
+    particles: 12
+  nigromante_de_reliquias:
+    name: "Nigromante de Reliquias"
+    effect: slow
+    stat: haste
+    discipline: alquimia
+    power: 3
+    cost: 20
+    cooldown-seconds: 12
+    particles: 16
+  ilusionista_del_espejo:
+    name: "Ilusionista del Espejo"
+    effect: shield
+    stat: control
+    discipline: arcano
+    power: 4
+    cost: 25
+    cooldown-seconds: 14
+    particles: 20
+  arcanista_del_vacio:
+    name: "Arcanista del Vacio"
+    effect: heal
+    stat: luck
+    discipline: ilusiones
+    power: 5
+    cost: 30
+    cooldown-seconds: 16
+    particles: 24
+  alquimista_de_guerra:
+    name: "Alquimista de Guerra"
+    effect: speed
+    stat: strength
+    discipline: esgrima
+    power: 2
+    cost: 15
+    cooldown-seconds: 8
+    particles: 12
+  bardo_de_constelaciones:
+    name: "Bardo de Constelaciones"
+    effect: weakness
+    stat: agility
+    discipline: divino
+    power: 3
+    cost: 20
+    cooldown-seconds: 10
+    particles: 16
+
