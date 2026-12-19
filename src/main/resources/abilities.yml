@@ -1,0 +1,247 @@
+# Habilidades fisicas: resistencia, no mana
+settings:
+  max-particles-per-use: 36
+  max-range: 12
+  allow-pvp: true
+abilities:
+  espadachin_corte_creciente:
+    name: "Corte Creciente"
+    role: espadachin
+    shape: slash
+    effect: damage
+    power: 3
+    duration-seconds: 3
+    stamina-cost: 14
+    cooldown-ticks: 80
+    enabled: true
+  espadachin_danza_de_acero:
+    name: "Danza de Acero"
+    role: espadachin
+    shape: spiral
+    effect: damage
+    power: 4
+    duration-seconds: 4
+    stamina-cost: 19
+    cooldown-ticks: 105
+    enabled: true
+  espadachin_paso_del_duelista:
+    name: "Paso del Duelista"
+    role: espadachin
+    shape: trail
+    effect: dash
+    power: 5
+    duration-seconds: 5
+    stamina-cost: 24
+    cooldown-ticks: 130
+    enabled: true
+  espadachin_ruptura_de_guardia:
+    name: "Ruptura de Guardia"
+    role: espadachin
+    shape: burst
+    effect: weakness
+    power: 6
+    duration-seconds: 6
+    stamina-cost: 29
+    cooldown-ticks: 155
+    enabled: true
+  arquero_flecha_perforante:
+    name: "Flecha Perforante"
+    role: arquero
+    shape: trail
+    effect: damage
+    power: 3
+    duration-seconds: 3
+    stamina-cost: 14
+    cooldown-ticks: 80
+    enabled: true
+  arquero_lluvia_de_flechas:
+    name: "Lluvia de Flechas"
+    role: arquero
+    shape: rain
+    effect: damage
+    power: 4
+    duration-seconds: 4
+    stamina-cost: 19
+    cooldown-ticks: 105
+    enabled: true
+  arquero_ojo_del_halcon:
+    name: "Ojo del Halcon"
+    role: arquero
+    shape: halo
+    effect: speed
+    power: 5
+    duration-seconds: 5
+    stamina-cost: 24
+    cooldown-ticks: 130
+    enabled: true
+  arquero_disparo_paralizante:
+    name: "Disparo Paralizante"
+    role: arquero
+    shape: burst
+    effect: slow
+    power: 6
+    duration-seconds: 6
+    stamina-cost: 29
+    cooldown-ticks: 155
+    enabled: true
+  asesino_paso_sombrio:
+    name: "Paso Sombrio"
+    role: asesino
+    shape: trail
+    effect: dash
+    power: 3
+    duration-seconds: 3
+    stamina-cost: 14
+    cooldown-ticks: 80
+    enabled: true
+  asesino_golpe_silencioso:
+    name: "Golpe Silencioso"
+    role: asesino
+    shape: slash
+    effect: damage
+    power: 4
+    duration-seconds: 4
+    stamina-cost: 19
+    cooldown-ticks: 105
+    enabled: true
+  asesino_velo_nocturno:
+    name: "Velo Nocturno"
+    role: asesino
+    shape: halo
+    effect: invisibility
+    power: 5
+    duration-seconds: 5
+    stamina-cost: 24
+    cooldown-ticks: 130
+    enabled: true
+  asesino_cuchillas_gemelas:
+    name: "Cuchillas Gemelas"
+    role: asesino
+    shape: spiral
+    effect: damage
+    power: 6
+    duration-seconds: 6
+    stamina-cost: 29
+    cooldown-ticks: 155
+    enabled: true
+  tanque_muralla_de_hierro:
+    name: "Muralla de Hierro"
+    role: tanque
+    shape: shield
+    effect: shield
+    power: 3
+    duration-seconds: 3
+    stamina-cost: 14
+    cooldown-ticks: 80
+    enabled: true
+  tanque_provocacion_de_guerra:
+    name: "Provocacion de Guerra"
+    role: tanque
+    shape: pulse
+    effect: slow
+    power: 4
+    duration-seconds: 4
+    stamina-cost: 19
+    cooldown-ticks: 105
+    enabled: true
+  tanque_pisoton_sismico:
+    name: "Pisoton Sismico"
+    role: tanque
+    shape: ring
+    effect: damage
+    power: 5
+    duration-seconds: 5
+    stamina-cost: 24
+    cooldown-ticks: 130
+    enabled: true
+  tanque_fortaleza_inamovible:
+    name: "Fortaleza Inamovible"
+    role: tanque
+    shape: shield
+    effect: resistance
+    power: 6
+    duration-seconds: 6
+    stamina-cost: 29
+    cooldown-ticks: 155
+    enabled: true
+  lancero_estocada_imperial:
+    name: "Estocada Imperial"
+    role: lancero
+    shape: trail
+    effect: damage
+    power: 3
+    duration-seconds: 3
+    stamina-cost: 14
+    cooldown-ticks: 80
+    enabled: true
+  lancero_barrido_de_lanza:
+    name: "Barrido de Lanza"
+    role: lancero
+    shape: ring
+    effect: damage
+    power: 4
+    duration-seconds: 4
+    stamina-cost: 19
+    cooldown-ticks: 105
+    enabled: true
+  lancero_carga_del_centinela:
+    name: "Carga del Centinela"
+    role: lancero
+    shape: trail
+    effect: dash
+    power: 5
+    duration-seconds: 5
+    stamina-cost: 24
+    cooldown-ticks: 130
+    enabled: true
+  lancero_guardia_de_picas:
+    name: "Guardia de Picas"
+    role: lancero
+    shape: shield
+    effect: shield
+    power: 6
+    duration-seconds: 6
+    stamina-cost: 29
+    cooldown-ticks: 155
+    enabled: true
+  monje_punio_del_alba:
+    name: "Punio del Alba"
+    role: monje
+    shape: burst
+    effect: damage
+    power: 3
+    duration-seconds: 3
+    stamina-cost: 14
+    cooldown-ticks: 80
+    enabled: true
+  monje_circulo_interior:
+    name: "Circulo Interior"
+    role: monje
+    shape: ring
+    effect: heal
+    power: 4
+    duration-seconds: 4
+    stamina-cost: 19
+    cooldown-ticks: 105
+    enabled: true
+  monje_palma_resonante:
+    name: "Palma Resonante"
+    role: monje
+    shape: pulse
+    effect: knockback
+    power: 5
+    duration-seconds: 5
+    stamina-cost: 24
+    cooldown-ticks: 130
+    enabled: true
+  monje_paso_sereno:
+    name: "Paso Sereno"
+    role: monje
+    shape: halo
+    effect: speed
+    power: 6
+    duration-seconds: 6
+    stamina-cost: 29
+    cooldown-ticks: 155
+    enabled: true
+
