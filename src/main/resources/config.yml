@@ -10,7 +10,7 @@ skills:
     enabled: false
     description: "Escudo celestial; plantilla pendiente del ejecutor de habilidades"
     category: defense
-    class: guardian
+    class: guardia
     cooldown-ticks: 200
     mana-cost: 15
     duration-ticks: 100
