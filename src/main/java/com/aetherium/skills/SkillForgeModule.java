@@ -48,32 +48,32 @@ public final class SkillForgeModule implements CommandExecutor {
  }
  public void enable(){
   plugin.saveDefaultConfig();
-  auditFile=new File(plugin.plugin.getDataFolder(),"audit.log");
+  auditFile=new File(plugin.getDataFolder(),"audit.log");
   Objects.requireNonNull(plugin.getCommand("askill")).setExecutor(this);
-  spellEngine=new SpellEngine(this);
-  PluginCommand spellCommand=Objects.requireNonNull(getCommand("spell"));
+  spellEngine=new SpellEngine(plugin);
+  PluginCommand spellCommand=Objects.requireNonNull(plugin.getCommand("spell"));
   spellCommand.setExecutor(spellEngine);
   spellCommand.setTabCompleter(spellEngine);
   Bukkit.getPluginManager().registerEvents(spellEngine,plugin);
-  martialEngine=new MartialEngine(this);
-  PluginCommand abilityCommand=Objects.requireNonNull(getCommand("ability"));
+  martialEngine=new MartialEngine(plugin);
+  PluginCommand abilityCommand=Objects.requireNonNull(plugin.getCommand("ability"));
   abilityCommand.setExecutor(martialEngine);
   abilityCommand.setTabCompleter(martialEngine);
   Bukkit.getPluginManager().registerEvents(martialEngine,plugin);
-  evolutionEngine=new EvolutionEngine(this);
-  PluginCommand evolutionCommand=Objects.requireNonNull(getCommand("evolution"));
+  evolutionEngine=new EvolutionEngine(plugin);
+  PluginCommand evolutionCommand=Objects.requireNonNull(plugin.getCommand("evolution"));
   evolutionCommand.setExecutor(evolutionEngine);
   evolutionCommand.setTabCompleter(evolutionEngine);
   Bukkit.getPluginManager().registerEvents(evolutionEngine,plugin);
   Bukkit.getPluginManager().registerEvents(new CombatStatsListener(plugin),plugin);
-  loadoutManager=new SkillLoadoutManager(this);
-  PluginCommand skillbar=Objects.requireNonNull(getCommand("skillbar"));
+  loadoutManager=new SkillLoadoutManager(plugin);
+  PluginCommand skillbar=Objects.requireNonNull(plugin.getCommand("skillbar"));
   skillbar.setExecutor(loadoutManager);
   skillbar.setTabCompleter(loadoutManager);
   Bukkit.getServicesManager().register(AetheriumSkillLoadoutApi.class,loadoutManager,plugin,ServicePriority.Normal);
   Bukkit.getPluginManager().registerEvents(new PartySynergy(plugin),plugin);
-  PartyAbilities partyAbilities=new PartyAbilities(this);
-  Objects.requireNonNull(getCommand("partyability")).setExecutor(partyAbilities);
+  PartyAbilities partyAbilities=new PartyAbilities(plugin);
+  Objects.requireNonNull(plugin.getCommand("partyability")).setExecutor(partyAbilities);
   Bukkit.getPluginManager().registerEvents(partyAbilities,plugin);
   plugin.getLogger().info("Skill-Forge: "+entries().size()+" plantillas registradas");
  }
@@ -83,18 +83,18 @@ public final class SkillForgeModule implements CommandExecutor {
  }
  public List<String> enabledEntries(){
   List<String> list=new ArrayList<>();
-  for(String id:entries())if(getConfig().getBoolean("skills."+id+".enabled",false))list.add(id);
+  for(String id:entries())if(plugin.getConfig().getBoolean("skills."+id+".enabled",false))list.add(id);
   return List.copyOf(list);
  }
  private void audit(String actor,String action,String id){
   String line=Instant.now()+" | "+actor.replaceAll("[\\r\\n|]","_")+" | "+action+" | "+id+System.lineSeparator();
   try {Files.writeString(auditFile.toPath(),line,StandardOpenOption.CREATE,StandardOpenOption.APPEND);}
-  catch(IOException e){getLogger().warning("Audit log error: "+e.getMessage());}
+  catch(IOException e){plugin.getLogger().warning("Audit log error: "+e.getMessage());}
  }
  private void backup() throws IOException {
-  File source=new File(getDataFolder(),"config.yml");
+  File source=new File(plugin.getDataFolder(),"config.yml");
   if(!source.exists())return;
-  File dir=new File(getDataFolder(),"backups");
+  File dir=new File(plugin.getDataFolder(),"backups");
   Files.createDirectories(dir.toPath());
   Path target=dir.toPath().resolve("config-"+System.currentTimeMillis()+".yml");
   Files.copy(source.toPath(),target,StandardCopyOption.REPLACE_EXISTING);
@@ -119,14 +119,14 @@ public final class SkillForgeModule implements CommandExecutor {
     if(!entries().contains(id)){sender.sendMessage("ID inexistente.");return true;}
     String path="skills."+id;
     if(action.equals("info")){
-     sender.sendMessage(id+": "+getConfig().getString(path+".description","Sin descripcion")+" | enabled="+getConfig().getBoolean(path+".enabled",false));
+     sender.sendMessage(id+": "+plugin.getConfig().getString(path+".description","Sin descripcion")+" | enabled="+plugin.getConfig().getBoolean(path+".enabled",false));
      return true;
     }
     boolean enabled=action.equals("enable");
-    if(getConfig().getBoolean(path+".enabled",false)==enabled){sender.sendMessage("Ya tiene ese estado.");return true;}
+    if(plugin.getConfig().getBoolean(path+".enabled",false)==enabled){sender.sendMessage("Ya tiene ese estado.");return true;}
     try {backup();}
-    catch(IOException e){sender.sendMessage("Error al crear copia de seguridad; no se realizaron cambios.");getLogger().warning(e.getMessage());return true;}
-    getConfig().set(path+".enabled",enabled);
+    catch(IOException e){sender.sendMessage("Error al crear copia de seguridad; no se realizaron cambios.");plugin.getLogger().warning(e.getMessage());return true;}
+    plugin.getConfig().set(path+".enabled",enabled);
     plugin.saveConfig();
     audit(sender.getName(),action,id);
     Bukkit.getPluginManager().callEvent(new RegistryChangeEvent("skills",id,sender.getName(),enabled));
