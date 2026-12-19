@@ -158,6 +158,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
             // Las ranuras y la especialización pertenecen a la clase anterior.
             profiles.set(root + ".skill_slots", null);
             profiles.set(root + ".specialization", null);
+            profiles.set(root + ".evolution", null);
         }
         profiles.set(root + ".class", id);
         saveProfiles();
@@ -1390,7 +1391,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         return classId.isBlank() ? "" : "dano";
     }
 
-    public boolean setCharacterEvolution(UUID uuid, String evolutionId) {
+    public boolean canChooseEvolution(UUID uuid, String evolutionId) {
         String id = normalize(evolutionId);
         File evolutionFile = new File(getDataFolder(), "evolutions.yml");
         if (!evolutionFile.isFile()) return false;
@@ -1399,7 +1400,12 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         String baseClass = evolutionCatalog.getString("skills." + id + ".base-class", "");
         if (baseClass.isBlank()) baseClass = com.aetherium.skills.EvolutionClassMap.baseClass(id);
         String currentClass = profiles.getString("players." + uuid + ".class", "");
-        if (baseClass.isBlank() || !baseClass.equals(currentClass)) return false;
+        return !baseClass.isBlank() && baseClass.equals(currentClass);
+    }
+
+    public boolean setCharacterEvolution(UUID uuid, String evolutionId) {
+        String id = normalize(evolutionId);
+        if (!canChooseEvolution(uuid, id)) return false;
         profiles.set("players." + uuid + ".evolution", id);
         saveProfiles();
         return true;
