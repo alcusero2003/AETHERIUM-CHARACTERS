@@ -64,7 +64,7 @@ public final class EvolutionClassMap {
         Map.entry("rastreador_de_sombras", "rastreador"),
         Map.entry("druida_de_lunas", "druida"),
         Map.entry("chaman_de_ancestros", "druida"),
-        Map.entry("elementalista_primordial", "elementalista_primordial"),
+        Map.entry("elementalista_primordial", "elementalista"),
         Map.entry("piromante_del_fenix", "piromante"),
         Map.entry("criomante_del_invierno", "criomante"),
         Map.entry("electromante_del_cielo", "electromante"),
