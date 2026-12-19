@@ -14,6 +14,21 @@ Plugin Paper 1.21.4 / Java 21 para progresión de personajes.
 - API Bukkit para perfiles y atributos de personaje.
 - Conexión opcional con AETHERIUM-CORE 0.4.x; el plugin funciona sin CORE.
 
+## Skill-Forge integrado
+
+- 24 técnicas marciales, 30 hechizos y 62 habilidades de evolución integradas en el mismo plugin.
+- `/ability`, `/spell`, `/evolution`, `/skillbar` y `/partyability`.
+- La barra rápida conserva ocho espacios; el árbol de clase mantiene sus nueve ranuras independientes.
+- Skill-Forge consulta la clase, raza, nivel y atributos desde CHARACTERS; no depende de la antigua `AetheriumCoreAPI`.
+- Las habilidades de party permanecen desactivadas por defecto y el PvP de habilidades está desactivado por defecto.
+
+### Control de duplicados
+
+- No hay IDs repetidos en las 150 clases, 100 razas ni 1.050 nodos/especializaciones del árbol.
+- No hay IDs compartidos entre las habilidades del árbol y los catálogos de Skill-Forge.
+- La técnica `Ruptura de Guardia` de Skill-Forge queda desactivada porque el árbol de clase ya contiene una habilidad con ese nombre.
+- Cuatro IDs de evolución coinciden con clases existentes (`arquero_elemental`, `berserker_runico`, `exorcista`, `invocador_celestial`); se tratan como habilidades de evolución de esas clases, no como clases nuevas.
+
 ## Comandos
 
 - `/raza lista|info <id>|elegir <id>`
