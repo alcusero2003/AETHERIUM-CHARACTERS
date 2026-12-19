@@ -7,6 +7,7 @@ import com.aetherium.characters.api.AdventurerRank;
 import com.aetherium.characters.api.AdventurerRankProvider;
 import com.aetherium.characters.profile.PlayerProfileService;
 import com.aetherium.integration.AetheriumCoreLink;
+import com.aetherium.skills.SkillForgeModule;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.OfflinePlayer;
@@ -44,6 +45,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
     private AdventurerRankProvider rankProvider;
     private PlayerProfileService profileService;
     private AetheriumCoreLink coreLink;
+    private SkillForgeModule skillForgeModule;
 
     @Override public void onEnable() {
         ranks = new RankStore(this);
@@ -100,10 +102,13 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         Bukkit.getOnlinePlayers().forEach(p -> energy.put(p.getUniqueId(), profiles.getInt("players." + p.getUniqueId() + ".energy", 100)));
         energyTask = Bukkit.getScheduler().runTaskTimer(this, () -> energy.replaceAll((uuid, value) -> Math.min(100, value + 2)), 20L, 20L);
         coreLink = AetheriumCoreLink.connect(this, "aetherium:characters");
+        skillForgeModule = new SkillForgeModule(this);
+        skillForgeModule.enable();
         getLogger().info("AETHERIUM-CHARACTERS 0.6.0 activo: " + races.size() + " razas y " + classes.size() + " clases; rangos, perfiles y CORE registrados.");
     }
 
     @Override public void onDisable() {
+        if (skillForgeModule != null) skillForgeModule.disable();
         if (ranks != null) ranks.save();
         if (rankProvider != null) Bukkit.getServicesManager().unregister(AdventurerRankProvider.class, rankProvider);
         if (coreLink != null) coreLink.close();
@@ -1294,6 +1299,116 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         } catch (IOException ex) {
             getLogger().warning("No se pudo enviar información de personaje: " + ex.getMessage());
         }
+    }
+
+
+    /** Authoritative character data exposed to the embedded Skill-Forge engines. */
+    public String characterField(UUID uuid, String field) {
+        String root = "players." + uuid;
+        String key = field == null ? "" : field.toLowerCase(Locale.ROOT);
+        return switch (key) {
+            case "class" -> profiles.getString(root + ".class", "");
+            case "race" -> profiles.getString(root + ".race", "");
+            case "evolution" -> {
+                String selected = profiles.getString(root + ".evolution", "");
+                if (!selected.isBlank()) yield selected;
+                String classId = profiles.getString(root + ".class", "");
+                yield Set.of("arquero_elemental", "exorcista", "berserker_runico", "invocador_celestial").contains(classId)
+                        ? classId : "";
+            }
+            case "role" -> profiles.getString(root + ".role", inferredRole(profiles.getString(root + ".class", "")));
+            default -> profiles.getString(root + "." + key, "");
+        };
+    }
+
+    public int characterLevel(UUID uuid) {
+        return Math.max(1, Math.min(100, profiles.getInt("players." + uuid + ".class_level", 1)));
+    }
+
+    public int characterAttribute(UUID uuid, String attribute) {
+        String root = "players." + uuid + ".attributes.";
+        String key = attribute == null ? "" : attribute.toLowerCase(Locale.ROOT);
+        int configured = profiles.getInt(root + key, -1);
+        if (configured >= 0) return Math.min(100, configured);
+        String raceId = profiles.getString("players." + uuid + ".race", "");
+        ConfigurationSection race = races.get(raceId);
+        String bonus = race == null ? "" : race.getString("bonus", "");
+        return switch (key) {
+            case "vitality" -> bonus.equals("vitalidad") ? 10 : 0;
+            case "agility" -> bonus.equals("agilidad") ? 10 : 0;
+            case "intellect", "spirit" -> bonus.equals("afinidad_magica") ? 10 : 0;
+            case "defense", "resilience" -> bonus.equals("resistencia") ? 10 : 0;
+            case "precision", "luck" -> bonus.equals("percepcion") ? 10 : 0;
+            default -> 0;
+        };
+    }
+
+    public boolean validateClassWeapon(Player player) {
+        return player != null && player.isOnline()
+                && classes.containsKey(characterField(player.getUniqueId(), "class"));
+    }
+
+    public boolean permittedEffect(Player attacker, LivingEntity target) {
+        return validSkillTarget(attacker, target);
+    }
+
+    public boolean dealSkillDamage(Player attacker, LivingEntity target, double damage) {
+        if (!validSkillTarget(attacker, target)) return false;
+        target.damage(Math.max(0.1, Math.min(20.0, damage)), attacker);
+        return true;
+    }
+
+    private boolean validSkillTarget(Player attacker, LivingEntity target) {
+        if (attacker == null || target == null || !attacker.isOnline() || attacker.equals(target)
+                || target.isDead() || target.isInvulnerable()) return false;
+        if (target.hasMetadata("NPC") || target.hasMetadata("CitizensNPC") || target.hasMetadata("protected")) return false;
+        if (target instanceof org.bukkit.entity.ArmorStand || target instanceof org.bukkit.entity.Villager
+                || target instanceof org.bukkit.entity.WanderingTrader || target instanceof org.bukkit.entity.Tameable
+                || target instanceof org.bukkit.entity.AbstractHorse) return false;
+        if (target instanceof Player other) {
+            if (!attacker.getWorld().getPVP() || other.getGameMode() == org.bukkit.GameMode.CREATIVE
+                    || other.getGameMode() == org.bukkit.GameMode.SPECTATOR) return false;
+            org.bukkit.scoreboard.Team own = attacker.getScoreboard().getEntryTeam(attacker.getName());
+            org.bukkit.scoreboard.Team theirs = other.getScoreboard().getEntryTeam(other.getName());
+            if (own != null && theirs != null && own.getName().equals(theirs.getName())) return false;
+        }
+        return true;
+    }
+
+    private String inferredRole(String classId) {
+        if (Set.of("caballero", "guardia", "guardia_real", "guardia_de_hierro", "protector", "paladin",
+                "maestro_de_escudo", "hoplita", "guardian_espectral", "guardian_del_santuario",
+                "guardian_de_los_mundos", "caballero_juramentado").contains(classId)) return "tanque";
+        if (Set.of("clerigo", "sanador", "sacerdote", "oraculo", "bendecidor", "luminar",
+                "cantor_sagrado", "medico_de_campana").contains(classId)) return "sanador";
+        if (Set.of("arquero", "ballestero", "cazador", "explorador", "francotirador", "rastreador",
+                "trampero", "tirador_de_elite", "arquero_de_guerra").contains(classId)) return "arquero";
+        if (Set.of("asesino", "picaro", "ninja", "sombra", "saboteador", "espia", "danzacuchillas",
+                "acechador", "caminante_de_sombras").contains(classId)) return "asesino";
+        if (Set.of("lancero", "lanzahechizos", "hoplita").contains(classId)) return "lancero";
+        if (Set.of("monje", "luchador", "puno_de_acero", "maestro_de_chakras", "luchador_de_arena").contains(classId)) return "monje";
+        return classId.isBlank() ? "" : "dano";
+    }
+
+    public boolean setCharacterEvolution(UUID uuid, String evolutionId) {
+        String id = normalize(evolutionId);
+        File evolutionFile = new File(getDataFolder(), "evolutions.yml");
+        if (!evolutionFile.isFile()) return false;
+        YamlConfiguration evolutionCatalog = YamlConfiguration.loadConfiguration(evolutionFile);
+        if (evolutionCatalog.getConfigurationSection("skills." + id) == null) return false;
+        String baseClass = evolutionCatalog.getString("skills." + id + ".base-class", "");
+        if (baseClass.isBlank()) baseClass = com.aetherium.skills.EvolutionClassMap.baseClass(id);
+        String currentClass = profiles.getString("players." + uuid + ".class", "");
+        if (baseClass.isBlank() || !baseClass.equals(currentClass)) return false;
+        profiles.set("players." + uuid + ".evolution", id);
+        saveProfiles();
+        return true;
+    }
+
+    public boolean clearCharacterEvolution(UUID uuid) {
+        profiles.set("players." + uuid + ".evolution", null);
+        saveProfiles();
+        return true;
     }
 
     private String display(Map<String, ConfigurationSection> map, String id) {
