@@ -1,4 +1,4 @@
-# AETHERIUM-CHARACTERS 0.6.0
+# AETHERIUM-CHARACTERS 0.7.0
 
 Plugin Paper 1.21.4 / Java 21 para progresión de personajes.
 
