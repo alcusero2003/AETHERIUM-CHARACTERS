@@ -7,8 +7,6 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.text.Normalizer;
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -21,9 +19,12 @@ class CatalogDeduplicationTest {
     }
 
     private List<String> listIds(String yaml) {
-        Matcher matcher = Pattern.compile("(?m)^\\s+- id:\\s*([a-z0-9_]+)\\s*$").matcher(yaml);
         List<String> ids = new ArrayList<>();
-        while (matcher.find()) ids.add(matcher.group(1));
+        for (String line : yaml.split("\\R")) {
+            String value = line.trim();
+            if (!value.startsWith("- id:")) continue;
+            ids.add(value.substring("- id:".length()).trim());
+        }
         return ids;
     }
 
@@ -33,9 +34,8 @@ class CatalogDeduplicationTest {
         for (String line : yaml.split("\\R")) {
             if (line.equals(section + ":")) { inSection = true; continue; }
             if (inSection && !line.isEmpty() && !line.startsWith(" ")) break;
-            if (inSection) {
-                Matcher matcher = Pattern.compile("^  ([a-z0-9_]+):\\s*$").matcher(line);
-                if (matcher.matches()) ids.add(matcher.group(1));
+            if (inSection && line.startsWith("  ") && !line.startsWith("    ") && line.trim().endsWith(":")) {
+                ids.add(line.trim().substring(0, line.trim().length() - 1));
             }
         }
         return ids;
@@ -61,10 +61,19 @@ class CatalogDeduplicationTest {
                 .trim();
     }
 
+    private String quotedValue(String line) {
+        int first = line.indexOf('"');
+        int last = line.lastIndexOf('"');
+        return first >= 0 && last > first ? line.substring(first + 1, last) : null;
+    }
+
     private Set<String> treeSkillNames(String yaml) {
         Set<String> names = new HashSet<>();
-        Matcher matcher = Pattern.compile("(?m)^\\s+name:\\s*\\"([^\\"]+)\\"").matcher(yaml);
-        while (matcher.find()) names.add(normalizeName(matcher.group(1)));
+        for (String line : yaml.split("\\R")) {
+            if (!line.trim().startsWith("name:")) continue;
+            String value = quotedValue(line);
+            if (value != null) names.add(normalizeName(value));
+        }
         return names;
     }
 
@@ -77,13 +86,15 @@ class CatalogDeduplicationTest {
             if (line.equals(section + ":")) { inSection = true; continue; }
             if (inSection && !line.isEmpty() && !line.startsWith(" ")) break;
             if (!inSection) continue;
-            if (line.matches("^  [a-z0-9_]+:\\s*$")) {
+            if (line.startsWith("  ") && !line.startsWith("    ") && line.trim().endsWith(":")) {
                 if (enabled && currentName != null) names.add(normalizeName(currentName));
                 currentName = null;
                 enabled = false;
-            } else if (line.matches("^    name:\\s*\\".*\\"\\s*$")) {
-                currentName = line.replaceFirst("^    name:\\s*\\"","").replaceFirst("\\"\\s*$","");
-            } else if (line.trim().equals("enabled: true")) enabled = true;
+            } else if (line.startsWith("    name:")) {
+                currentName = quotedValue(line);
+            } else if (line.trim().equals("enabled: true")) {
+                enabled = true;
+            }
         }
         if (enabled && currentName != null) names.add(normalizeName(currentName));
         return names;
@@ -121,6 +132,7 @@ class CatalogDeduplicationTest {
         assertTrue(intersection(treeSkills, evolutions).isEmpty());
         assertEquals(Set.of("arquero_elemental", "berserker_runico", "exorcista", "invocador_celestial"),
                 intersection(classes, evolutions));
+
         for (String evolution : evolutions) {
             String baseClass = com.aetherium.skills.EvolutionClassMap.baseClass(evolution);
             assertTrue(classes.contains(baseClass), "Evolution " + evolution + " maps to missing class " + baseClass);
