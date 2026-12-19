@@ -67,6 +67,16 @@ class CatalogDeduplicationTest {
         return first >= 0 && last > first ? line.substring(first + 1, last) : null;
     }
 
+    private List<String> catalogNames(String yaml) {
+        List<String> names = new ArrayList<>();
+        for (String line : yaml.split("\\R")) {
+            if (!line.trim().startsWith("name:")) continue;
+            String value = quotedValue(line);
+            if (value != null) names.add(normalizeName(value));
+        }
+        return names;
+    }
+
     private Set<String> treeSkillNames(String yaml) {
         Set<String> names = new HashSet<>();
         for (String line : yaml.split("\\R")) {
@@ -102,17 +112,26 @@ class CatalogDeduplicationTest {
 
     @Test
     void classRaceAndSkillCatalogsContainNoDuplicateIdentifiers() throws IOException {
-        List<String> classes = listIds(resource("classes.yml"));
-        List<String> races = listIds(resource("races.yml"));
+        String classesYaml = resource("classes.yml");
+        String racesYaml = resource("races.yml");
+        List<String> classes = listIds(classesYaml);
+        List<String> races = listIds(racesYaml);
+        List<String> classNames = catalogNames(classesYaml);
+        List<String> raceNames = catalogNames(racesYaml);
         List<String> treeSkills = listIds(resource("skill-trees.yml"));
 
         assertEquals(150, classes.size());
         assertEquals(100, races.size());
+        assertEquals(150, classNames.size());
+        assertEquals(100, raceNames.size());
         assertEquals(1050, treeSkills.size());
         assertTrue(duplicates(classes).isEmpty());
         assertTrue(duplicates(races).isEmpty());
+        assertTrue(duplicates(classNames).isEmpty(), "Class display names must be unique");
+        assertTrue(duplicates(raceNames).isEmpty(), "Race display names must be unique");
         assertTrue(duplicates(treeSkills).isEmpty());
         assertTrue(intersection(classes, races).isEmpty(), "A class ID must not be reused as a race ID");
+        assertTrue(intersection(classNames, raceNames).isEmpty(), "A class name must not be reused as a race name");
     }
 
     @Test
