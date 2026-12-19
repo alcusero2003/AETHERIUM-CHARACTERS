@@ -121,6 +121,10 @@ class CatalogDeduplicationTest {
         assertTrue(intersection(treeSkills, evolutions).isEmpty());
         assertEquals(Set.of("arquero_elemental", "berserker_runico", "exorcista", "invocador_celestial"),
                 intersection(classes, evolutions));
+        for (String evolution : evolutions) {
+            String baseClass = com.aetherium.skills.EvolutionClassMap.baseClass(evolution);
+            assertTrue(classes.contains(baseClass), "Evolution " + evolution + " maps to missing class " + baseClass);
+        }
 
         Set<String> treeNames = treeSkillNames(treesYaml);
         Set<String> activeAbilityNames = enabledEntryNames(resource("abilities.yml"), "abilities");
