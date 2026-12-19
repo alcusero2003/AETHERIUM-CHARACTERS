@@ -159,6 +159,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
             profiles.set(root + ".skill_slots", null);
             profiles.set(root + ".specialization", null);
             profiles.set(root + ".evolution", null);
+            profiles.set(root + ".evolution_disabled", null);
         }
         profiles.set(root + ".class", id);
         saveProfiles();
@@ -1311,6 +1312,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
             case "class" -> profiles.getString(root + ".class", "");
             case "race" -> profiles.getString(root + ".race", "");
             case "evolution" -> {
+                if (profiles.getBoolean(root + ".evolution_disabled", false)) yield "";
                 String selected = profiles.getString(root + ".evolution", "");
                 if (!selected.isBlank()) yield selected;
                 String classId = profiles.getString(root + ".class", "");
@@ -1407,12 +1409,14 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         String id = normalize(evolutionId);
         if (!canChooseEvolution(uuid, id)) return false;
         profiles.set("players." + uuid + ".evolution", id);
+        profiles.set("players." + uuid + ".evolution_disabled", false);
         saveProfiles();
         return true;
     }
 
     public boolean clearCharacterEvolution(UUID uuid) {
         profiles.set("players." + uuid + ".evolution", null);
+        profiles.set("players." + uuid + ".evolution_disabled", true);
         saveProfiles();
         return true;
     }
