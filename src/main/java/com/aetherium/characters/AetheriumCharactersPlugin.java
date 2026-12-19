@@ -1,5 +1,7 @@
 package com.aetherium.characters;
 
+import com.aetherium.integration.AetheriumCoreLink;
+
 import com.aetherium.characters.api.AdventurerRank;
 import com.aetherium.characters.api.AdventurerRankProvider;
 import org.bukkit.Bukkit;
@@ -16,6 +18,7 @@ import java.util.UUID;
 public final class AetheriumCharactersPlugin extends JavaPlugin {
     private RankStore ranks;
     private AdventurerRankProvider provider;
+    private AetheriumCoreLink coreLink;
 
     @Override public void onEnable() {
         ranks = new RankStore(this);
@@ -24,12 +27,14 @@ public final class AetheriumCharactersPlugin extends JavaPlugin {
         getServer().getServicesManager().register(AdventurerRankProvider.class, provider, this, ServicePriority.Normal);
         if (getCommand("aerank") != null) getCommand("aerank").setExecutor(this::onRankCommand);
         new com.aetherium.characters.profile.PlayerProfileService(this).register();
+        coreLink = AetheriumCoreLink.connect(this, "aetherium:characters");
         getLogger().info("AETHERIUM-CHARACTERS 0.5.0 habilitado; API de rangos y perfiles extendidos registrados.");
     }
 
     @Override public void onDisable() {
         if (ranks != null) ranks.save();
         if (provider != null) getServer().getServicesManager().unregister(AdventurerRankProvider.class, provider);
+        if (coreLink != null) coreLink.close();
     }
 
     private boolean onRankCommand(CommandSender sender, Command command, String label, String[] args) {
