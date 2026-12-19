@@ -1,0 +1,791 @@
+settings:
+  maximum-active-effects-per-entity: 16
+  minimum-cooldown-ticks: 10
+  allow-pvp-skills: false
+  maximum-particle-count-per-cast: 50
+  integrate-npc-abilities: false
+  integrate-core-api: false
+skills:
+  celestial_guard:
+    enabled: false
+    description: "Escudo celestial; plantilla pendiente del ejecutor de habilidades"
+    category: defense
+    class: guardia
+    cooldown-ticks: 200
+    mana-cost: 15
+    duration-ticks: 100
+    effect: resistance
+    amplifier: 1
+
+rpg-stats:
+  enabled: true
+  allow-pvp: false
+rpg-party:
+  enabled: false
+  prevent-friendly-fire: true
+  radius: 8
+  max-nearby-allies: 5
+  bonus-per-unique-role: 0.02
+  maximum-bonus: 0.08
+  # One distinct named aura per registered evolution; safe vanilla potion buffs.
+  evolution-auras:
+    espadachin_arcano:
+      name: "Convergencia: Espadachin Arcano"
+      effect: haste
+      secondary: resistance
+      duration-seconds: 4
+      cooldown-seconds: 35
+      visual: arcane
+      tactical: heal
+      technique: arcane_burst
+      combo-family: arcane
+      technique-name: "Arte de 1: arcane burst"
+      technique-cooldown-seconds: 30
+    espada_ignea:
+      name: "Convergencia: Espada Ignea"
+      effect: fire_resistance
+      secondary: strength
+      duration-seconds: 5
+      cooldown-seconds: 42
+      visual: flame
+      tactical: cleanse
+      technique: fire_brand
+      combo-family: fire
+      technique-name: "Arte de 2: fire brand"
+      technique-cooldown-seconds: 35
+    caballero_umbrio:
+      name: "Convergencia: Caballero Umbrio"
+      effect: speed
+      secondary: fire_resistance
+      duration-seconds: 6
+      cooldown-seconds: 49
+      visual: shadow
+      tactical: feed
+      technique: shadow_mark
+      combo-family: shadow
+      technique-name: "Arte de 3: shadow mark"
+      technique-cooldown-seconds: 40
+    arquero_elemental:
+      name: "Convergencia: Arquero Elemental"
+      effect: resistance
+      secondary: haste
+      duration-seconds: 7
+      cooldown-seconds: 56
+      visual: ice
+      tactical: saturation
+      technique: frost_bind
+      combo-family: frost
+      technique-name: "Arte de 4: frost bind"
+      technique-cooldown-seconds: 45
+    guardabosques_espiritual:
+      name: "Convergencia: Guardabosques Espiritual"
+      effect: regeneration
+      secondary: absorption
+      duration-seconds: 8
+      cooldown-seconds: 63
+      visual: celestial
+      tactical: extinguish
+      technique: celestial_judgment
+      combo-family: celestial
+      technique-name: "Arte de 5: celestial judgment"
+      technique-cooldown-seconds: 50
+    segador_nocturno:
+      name: "Convergencia: Segador Nocturno"
+      effect: speed
+      secondary: regeneration
+      duration-seconds: 4
+      cooldown-seconds: 39
+      visual: storm
+      tactical: shield
+      technique: thunder_strike
+      combo-family: storm
+      technique-name: "Arte de 6: thunder strike"
+      technique-cooldown-seconds: 55
+    bastion_runico:
+      name: "Convergencia: Bastion Runico"
+      effect: resistance
+      secondary: speed
+      duration-seconds: 5
+      cooldown-seconds: 46
+      visual: soul
+      tactical: air
+      technique: soul_drain
+      combo-family: soul
+      technique-name: "Arte de 7: soul drain"
+      technique-cooldown-seconds: 30
+    mago_de_batalla:
+      name: "Convergencia: Mago de Batalla"
+      effect: strength
+      secondary: jump_boost
+      duration-seconds: 6
+      cooldown-seconds: 53
+      visual: nature
+      tactical: cool
+      technique: guard_break
+      combo-family: martial
+      technique-name: "Arte de 8: guard break"
+      technique-cooldown-seconds: 35
+    conjurador_de_bestias:
+      name: "Convergencia: Conjurador de Bestias"
+      effect: absorption
+      secondary: resistance
+      duration-seconds: 7
+      cooldown-seconds: 60
+      visual: arcane
+      tactical: heal
+      technique: nature_bind
+      combo-family: nature
+      technique-name: "Arte de 9: nature bind"
+      technique-cooldown-seconds: 40
+    exorcista:
+      name: "Convergencia: Exorcista"
+      effect: resistance
+      secondary: strength
+      duration-seconds: 8
+      cooldown-seconds: 36
+      visual: flame
+      tactical: cleanse
+      technique: arcane_burst
+      combo-family: arcane
+      technique-name: "Arte de 10: arcane burst"
+      technique-cooldown-seconds: 45
+    maestro_del_chi:
+      name: "Convergencia: Maestro del Chi"
+      effect: regeneration
+      secondary: fire_resistance
+      duration-seconds: 4
+      cooldown-seconds: 43
+      visual: shadow
+      tactical: feed
+      technique: fire_brand
+      combo-family: fire
+      technique-name: "Arte de 11: fire brand"
+      technique-cooldown-seconds: 50
+    lancero_astral:
+      name: "Convergencia: Lancero Astral"
+      effect: haste
+      secondary: jump_boost
+      duration-seconds: 5
+      cooldown-seconds: 50
+      visual: ice
+      tactical: saturation
+      technique: shadow_mark
+      combo-family: shadow
+      technique-name: "Arte de 12: shadow mark"
+      technique-cooldown-seconds: 55
+    senor_de_espectros:
+      name: "Convergencia: Senor de Espectros"
+      effect: speed
+      secondary: absorption
+      duration-seconds: 6
+      cooldown-seconds: 57
+      visual: celestial
+      tactical: extinguish
+      technique: frost_bind
+      combo-family: frost
+      technique-name: "Arte de 13: frost bind"
+      technique-cooldown-seconds: 30
+    guardian_celestial:
+      name: "Convergencia: Guardian Celestial"
+      effect: resistance
+      secondary: regeneration
+      duration-seconds: 7
+      cooldown-seconds: 64
+      visual: storm
+      tactical: shield
+      technique: celestial_judgment
+      combo-family: celestial
+      technique-name: "Arte de 14: celestial judgment"
+      technique-cooldown-seconds: 35
+    guerrero_alquimico:
+      name: "Convergencia: Guerrero Alquimico"
+      effect: absorption
+      secondary: speed
+      duration-seconds: 8
+      cooldown-seconds: 40
+      visual: soul
+      tactical: air
+      technique: thunder_strike
+      combo-family: storm
+      technique-name: "Arte de 15: thunder strike"
+      technique-cooldown-seconds: 40
+    templario_de_escarcha:
+      name: "Convergencia: Templario de Escarcha"
+      effect: fire_resistance
+      secondary: jump_boost
+      duration-seconds: 4
+      cooldown-seconds: 47
+      visual: nature
+      tactical: cool
+      technique: soul_drain
+      combo-family: soul
+      technique-name: "Arte de 16: soul drain"
+      technique-cooldown-seconds: 45
+    cazador_de_tormentas:
+      name: "Convergencia: Cazador de Tormentas"
+      effect: speed
+      secondary: resistance
+      duration-seconds: 5
+      cooldown-seconds: 54
+      visual: arcane
+      tactical: heal
+      technique: guard_break
+      combo-family: martial
+      technique-name: "Arte de 17: guard break"
+      technique-cooldown-seconds: 50
+    tejedor_de_suenos:
+      name: "Convergencia: Tejedor de Suenos"
+      effect: jump_boost
+      secondary: strength
+      duration-seconds: 6
+      cooldown-seconds: 61
+      visual: flame
+      tactical: cleanse
+      technique: nature_bind
+      combo-family: nature
+      technique-name: "Arte de 18: nature bind"
+      technique-cooldown-seconds: 55
+    duelista_celestial:
+      name: "Convergencia: Duelista Celestial"
+      effect: resistance
+      secondary: fire_resistance
+      duration-seconds: 7
+      cooldown-seconds: 37
+      visual: shadow
+      tactical: feed
+      technique: arcane_burst
+      combo-family: arcane
+      technique-name: "Arte de 19: arcane burst"
+      technique-cooldown-seconds: 30
+    oraculo_de_vida:
+      name: "Convergencia: Oraculo de Vida"
+      effect: regeneration
+      secondary: haste
+      duration-seconds: 8
+      cooldown-seconds: 44
+      visual: ice
+      tactical: saturation
+      technique: fire_brand
+      combo-family: fire
+      technique-name: "Arte de 20: fire brand"
+      technique-cooldown-seconds: 35
+    berserker_runico:
+      name: "Convergencia: Berserker Runico"
+      effect: resistance
+      secondary: absorption
+      duration-seconds: 4
+      cooldown-seconds: 51
+      visual: celestial
+      tactical: extinguish
+      technique: shadow_mark
+      combo-family: shadow
+      technique-name: "Arte de 21: shadow mark"
+      technique-cooldown-seconds: 40
+    espadachin_del_vacio:
+      name: "Convergencia: Espadachin del Vacio"
+      effect: jump_boost
+      secondary: regeneration
+      duration-seconds: 5
+      cooldown-seconds: 58
+      visual: storm
+      tactical: shield
+      technique: frost_bind
+      combo-family: frost
+      technique-name: "Arte de 22: frost bind"
+      technique-cooldown-seconds: 45
+    cazador_de_almas:
+      name: "Convergencia: Cazador de Almas"
+      effect: speed
+      secondary: absorption
+      duration-seconds: 6
+      cooldown-seconds: 65
+      visual: soul
+      tactical: air
+      technique: celestial_judgment
+      combo-family: celestial
+      technique-name: "Arte de 23: celestial judgment"
+      technique-cooldown-seconds: 50
+    arquero_celestial:
+      name: "Convergencia: Arquero Celestial"
+      effect: resistance
+      secondary: jump_boost
+      duration-seconds: 7
+      cooldown-seconds: 41
+      visual: nature
+      tactical: cool
+      technique: thunder_strike
+      combo-family: storm
+      technique-name: "Arte de 24: thunder strike"
+      technique-cooldown-seconds: 55
+    danzante_de_dagas:
+      name: "Convergencia: Danzante de Dagas"
+      effect: strength
+      secondary: resistance
+      duration-seconds: 8
+      cooldown-seconds: 48
+      visual: arcane
+      tactical: heal
+      technique: soul_drain
+      combo-family: soul
+      technique-name: "Arte de 25: soul drain"
+      technique-cooldown-seconds: 30
+    asesino_fantasma:
+      name: "Convergencia: Asesino Fantasma"
+      effect: jump_boost
+      secondary: strength
+      duration-seconds: 4
+      cooldown-seconds: 55
+      visual: flame
+      tactical: cleanse
+      technique: guard_break
+      combo-family: martial
+      technique-name: "Arte de 26: guard break"
+      technique-cooldown-seconds: 35
+    hechicero_del_caos:
+      name: "Convergencia: Hechicero del Caos"
+      effect: fire_resistance
+      secondary: resistance
+      duration-seconds: 5
+      cooldown-seconds: 62
+      visual: shadow
+      tactical: feed
+      technique: nature_bind
+      combo-family: nature
+      technique-name: "Arte de 27: nature bind"
+      technique-cooldown-seconds: 40
+    cronista_arcano:
+      name: "Convergencia: Cronista Arcano"
+      effect: jump_boost
+      secondary: haste
+      duration-seconds: 6
+      cooldown-seconds: 38
+      visual: ice
+      tactical: saturation
+      technique: arcane_burst
+      combo-family: arcane
+      technique-name: "Arte de 28: arcane burst"
+      technique-cooldown-seconds: 45
+    invocador_celestial:
+      name: "Convergencia: Invocador Celestial"
+      effect: resistance
+      secondary: absorption
+      duration-seconds: 7
+      cooldown-seconds: 45
+      visual: celestial
+      tactical: extinguish
+      technique: fire_brand
+      combo-family: fire
+      technique-name: "Arte de 29: fire brand"
+      technique-cooldown-seconds: 50
+    chaman_del_bosque:
+      name: "Convergencia: Chaman del Bosque"
+      effect: regeneration
+      secondary: speed
+      duration-seconds: 8
+      cooldown-seconds: 52
+      visual: storm
+      tactical: shield
+      technique: shadow_mark
+      combo-family: shadow
+      technique-name: "Arte de 30: shadow mark"
+      technique-cooldown-seconds: 55
+    lancero_de_escarcha:
+      name: "Convergencia: Lancero de Escarcha"
+      effect: fire_resistance
+      secondary: speed
+      duration-seconds: 4
+      cooldown-seconds: 59
+      visual: soul
+      tactical: air
+      technique: frost_bind
+      combo-family: frost
+      technique-name: "Arte de 31: frost bind"
+      technique-cooldown-seconds: 30
+    sacerdote_de_las_estrellas:
+      name: "Convergencia: Sacerdote de las Estrellas"
+      effect: haste
+      secondary: jump_boost
+      duration-seconds: 5
+      cooldown-seconds: 35
+      visual: nature
+      tactical: cool
+      technique: celestial_judgment
+      combo-family: celestial
+      technique-name: "Arte de 32: celestial judgment"
+      technique-cooldown-seconds: 35
+    furia_abisal:
+      name: "Convergencia: Furia Abisal"
+      effect: speed
+      secondary: resistance
+      duration-seconds: 6
+      cooldown-seconds: 42
+      visual: arcane
+      tactical: heal
+      technique: thunder_strike
+      combo-family: storm
+      technique-name: "Arte de 33: thunder strike"
+      technique-cooldown-seconds: 40
+    furia_de_cenizas:
+      name: "Convergencia: Furia de Cenizas"
+      effect: fire_resistance
+      secondary: strength
+      duration-seconds: 7
+      cooldown-seconds: 49
+      visual: flame
+      tactical: cleanse
+      technique: soul_drain
+      combo-family: soul
+      technique-name: "Arte de 34: soul drain"
+      technique-cooldown-seconds: 45
+    hoja_de_loto:
+      name: "Convergencia: Hoja de Loto"
+      effect: regeneration
+      secondary: fire_resistance
+      duration-seconds: 8
+      cooldown-seconds: 56
+      visual: shadow
+      tactical: feed
+      technique: guard_break
+      combo-family: martial
+      technique-name: "Arte de 35: guard break"
+      technique-cooldown-seconds: 50
+    filo_de_trueno:
+      name: "Convergencia: Filo de Trueno"
+      effect: speed
+      secondary: haste
+      duration-seconds: 4
+      cooldown-seconds: 63
+      visual: ice
+      tactical: saturation
+      technique: nature_bind
+      combo-family: nature
+      technique-name: "Arte de 36: nature bind"
+      technique-cooldown-seconds: 55
+    caballero_del_alba:
+      name: "Convergencia: Caballero del Alba"
+      effect: resistance
+      secondary: absorption
+      duration-seconds: 5
+      cooldown-seconds: 39
+      visual: celestial
+      tactical: extinguish
+      technique: arcane_burst
+      combo-family: arcane
+      technique-name: "Arte de 37: arcane burst"
+      technique-cooldown-seconds: 30
+    caballero_de_la_niebla:
+      name: "Convergencia: Caballero de la Niebla"
+      effect: jump_boost
+      secondary: regeneration
+      duration-seconds: 6
+      cooldown-seconds: 46
+      visual: storm
+      tactical: shield
+      technique: fire_brand
+      combo-family: fire
+      technique-name: "Arte de 38: fire brand"
+      technique-cooldown-seconds: 35
+    guardian_de_raices:
+      name: "Convergencia: Guardian de Raices"
+      effect: regeneration
+      secondary: speed
+      duration-seconds: 7
+      cooldown-seconds: 53
+      visual: soul
+      tactical: air
+      technique: shadow_mark
+      combo-family: shadow
+      technique-name: "Arte de 39: shadow mark"
+      technique-cooldown-seconds: 40
+    centinela_estelar:
+      name: "Convergencia: Centinela Estelar"
+      effect: haste
+      secondary: jump_boost
+      duration-seconds: 8
+      cooldown-seconds: 60
+      visual: nature
+      tactical: cool
+      technique: frost_bind
+      combo-family: frost
+      technique-name: "Arte de 40: frost bind"
+      technique-cooldown-seconds: 45
+    duelista_de_llamas:
+      name: "Convergencia: Duelista de Llamas"
+      effect: fire_resistance
+      secondary: resistance
+      duration-seconds: 4
+      cooldown-seconds: 36
+      visual: arcane
+      tactical: heal
+      technique: celestial_judgment
+      combo-family: celestial
+      technique-name: "Arte de 41: celestial judgment"
+      technique-cooldown-seconds: 50
+    samurai_de_escarcha:
+      name: "Convergencia: Samurai de Escarcha"
+      effect: fire_resistance
+      secondary: strength
+      duration-seconds: 5
+      cooldown-seconds: 43
+      visual: flame
+      tactical: cleanse
+      technique: thunder_strike
+      combo-family: storm
+      technique-name: "Arte de 42: thunder strike"
+      technique-cooldown-seconds: 55
+    ronin_del_eclipse:
+      name: "Convergencia: Ronin del Eclipse"
+      effect: speed
+      secondary: fire_resistance
+      duration-seconds: 6
+      cooldown-seconds: 50
+      visual: shadow
+      tactical: feed
+      technique: soul_drain
+      combo-family: soul
+      technique-name: "Arte de 43: soul drain"
+      technique-cooldown-seconds: 30
+    gladiador_runico:
+      name: "Convergencia: Gladiador Runico"
+      effect: resistance
+      secondary: haste
+      duration-seconds: 7
+      cooldown-seconds: 57
+      visual: ice
+      tactical: saturation
+      technique: guard_break
+      combo-family: martial
+      technique-name: "Arte de 44: guard break"
+      technique-cooldown-seconds: 35
+    punos_de_tormenta:
+      name: "Convergencia: Punos de Tormenta"
+      effect: speed
+      secondary: absorption
+      duration-seconds: 8
+      cooldown-seconds: 64
+      visual: celestial
+      tactical: extinguish
+      technique: nature_bind
+      combo-family: nature
+      technique-name: "Arte de 45: nature bind"
+      technique-cooldown-seconds: 40
+    ninja_espectral:
+      name: "Convergencia: Ninja Espectral"
+      effect: jump_boost
+      secondary: regeneration
+      duration-seconds: 4
+      cooldown-seconds: 40
+      visual: storm
+      tactical: shield
+      technique: arcane_burst
+      combo-family: arcane
+      technique-name: "Arte de 46: arcane burst"
+      technique-cooldown-seconds: 45
+    cazador_de_quimeras:
+      name: "Convergencia: Cazador de Quimeras"
+      effect: absorption
+      secondary: speed
+      duration-seconds: 5
+      cooldown-seconds: 47
+      visual: soul
+      tactical: air
+      technique: fire_brand
+      combo-family: fire
+      technique-name: "Arte de 47: fire brand"
+      technique-cooldown-seconds: 50
+    ballestero_alquimico:
+      name: "Convergencia: Ballestero Alquimico"
+      effect: absorption
+      secondary: jump_boost
+      duration-seconds: 6
+      cooldown-seconds: 54
+      visual: nature
+      tactical: cool
+      technique: shadow_mark
+      combo-family: shadow
+      technique-name: "Arte de 48: shadow mark"
+      technique-cooldown-seconds: 55
+    tirador_astral:
+      name: "Convergencia: Tirador Astral"
+      effect: haste
+      secondary: resistance
+      duration-seconds: 7
+      cooldown-seconds: 61
+      visual: arcane
+      tactical: heal
+      technique: frost_bind
+      combo-family: frost
+      technique-name: "Arte de 49: frost bind"
+      technique-cooldown-seconds: 30
+    explorador_de_espiritus:
+      name: "Convergencia: Explorador de Espiritus"
+      effect: regeneration
+      secondary: strength
+      duration-seconds: 8
+      cooldown-seconds: 37
+      visual: flame
+      tactical: cleanse
+      technique: celestial_judgment
+      combo-family: celestial
+      technique-name: "Arte de 50: celestial judgment"
+      technique-cooldown-seconds: 35
+    rastreador_de_sombras:
+      name: "Convergencia: Rastreador de Sombras"
+      effect: speed
+      secondary: fire_resistance
+      duration-seconds: 4
+      cooldown-seconds: 44
+      visual: shadow
+      tactical: feed
+      technique: thunder_strike
+      combo-family: storm
+      technique-name: "Arte de 51: thunder strike"
+      technique-cooldown-seconds: 40
+    druida_de_lunas:
+      name: "Convergencia: Druida de Lunas"
+      effect: haste
+      secondary: jump_boost
+      duration-seconds: 5
+      cooldown-seconds: 51
+      visual: ice
+      tactical: saturation
+      technique: soul_drain
+      combo-family: soul
+      technique-name: "Arte de 52: soul drain"
+      technique-cooldown-seconds: 45
+    chaman_de_ancestros:
+      name: "Convergencia: Chaman de Ancestros"
+      effect: regeneration
+      secondary: absorption
+      duration-seconds: 6
+      cooldown-seconds: 58
+      visual: celestial
+      tactical: extinguish
+      technique: guard_break
+      combo-family: martial
+      technique-name: "Arte de 53: guard break"
+      technique-cooldown-seconds: 50
+    elementalista_primordial:
+      name: "Convergencia: Elementalista Primordial"
+      effect: regeneration
+      secondary: speed
+      duration-seconds: 7
+      cooldown-seconds: 65
+      visual: storm
+      tactical: shield
+      technique: nature_bind
+      combo-family: nature
+      technique-name: "Arte de 54: nature bind"
+      technique-cooldown-seconds: 55
+    piromante_del_fenix:
+      name: "Convergencia: Piromante del Fenix"
+      effect: absorption
+      secondary: speed
+      duration-seconds: 8
+      cooldown-seconds: 41
+      visual: soul
+      tactical: air
+      technique: arcane_burst
+      combo-family: arcane
+      technique-name: "Arte de 55: arcane burst"
+      technique-cooldown-seconds: 30
+    criomante_del_invierno:
+      name: "Convergencia: Criomante del Invierno"
+      effect: resistance
+      secondary: jump_boost
+      duration-seconds: 4
+      cooldown-seconds: 48
+      visual: nature
+      tactical: cool
+      technique: fire_brand
+      combo-family: fire
+      technique-name: "Arte de 56: fire brand"
+      technique-cooldown-seconds: 35
+    electromante_del_cielo:
+      name: "Convergencia: Electromante del Cielo"
+      effect: resistance
+      secondary: fire_resistance
+      duration-seconds: 5
+      cooldown-seconds: 55
+      visual: arcane
+      tactical: heal
+      technique: shadow_mark
+      combo-family: shadow
+      technique-name: "Arte de 57: shadow mark"
+      technique-cooldown-seconds: 40
+    nigromante_de_reliquias:
+      name: "Convergencia: Nigromante de Reliquias"
+      effect: absorption
+      secondary: strength
+      duration-seconds: 6
+      cooldown-seconds: 62
+      visual: flame
+      tactical: cleanse
+      technique: frost_bind
+      combo-family: frost
+      technique-name: "Arte de 58: frost bind"
+      technique-cooldown-seconds: 45
+    ilusionista_del_espejo:
+      name: "Convergencia: Ilusionista del Espejo"
+      effect: haste
+      secondary: fire_resistance
+      duration-seconds: 7
+      cooldown-seconds: 38
+      visual: shadow
+      tactical: feed
+      technique: celestial_judgment
+      combo-family: celestial
+      technique-name: "Arte de 59: celestial judgment"
+      technique-cooldown-seconds: 50
+    arcanista_del_vacio:
+      name: "Convergencia: Arcanista del Vacio"
+      effect: jump_boost
+      secondary: haste
+      duration-seconds: 8
+      cooldown-seconds: 45
+      visual: ice
+      tactical: saturation
+      technique: thunder_strike
+      combo-family: storm
+      technique-name: "Arte de 60: thunder strike"
+      technique-cooldown-seconds: 55
+    alquimista_de_guerra:
+      name: "Convergencia: Alquimista de Guerra"
+      effect: strength
+      secondary: absorption
+      duration-seconds: 4
+      cooldown-seconds: 52
+      visual: celestial
+      tactical: extinguish
+      technique: soul_drain
+      combo-family: soul
+      technique-name: "Arte de 61: soul drain"
+      technique-cooldown-seconds: 30
+    bardo_de_constelaciones:
+      name: "Convergencia: Bardo de Constelaciones"
+      effect: resistance
+      secondary: regeneration
+      duration-seconds: 5
+      cooldown-seconds: 59
+      visual: storm
+      tactical: shield
+      technique: guard_break
+      combo-family: martial
+      technique-name: "Arte de 62: guard break"
+      technique-cooldown-seconds: 35
+  techniques:
+    enabled: false
+    radius: 6
+    max-targets: 4
+    allow-pvp: false
+    allow-neutral-targets: false
+    combo-window-ms: 5000
+    combo-cooldown-ms: 8000
+    combo-buff-seconds: 4
+    offensive-combos-enabled: false
+    combo-damage: 1.5
+  abilities:
+    enabled: false
+    radius: 8
+    duration-seconds: 6
+    cooldown-seconds: 45
