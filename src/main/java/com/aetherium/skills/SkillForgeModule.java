@@ -102,7 +102,7 @@ public final class SkillForgeModule implements CommandExecutor {
   if(files!=null&&files.length>10){Arrays.sort(files,Comparator.comparingLong(File::lastModified));for(int i=0;i<files.length-10;i++)files[i].delete();}
  }
  public void disable(){
-  Bukkit.getServicesManager().unregister(AetheriumSkillLoadoutApi.class,loadoutManager);
+  if(loadoutManager!=null) Bukkit.getServicesManager().unregister(AetheriumSkillLoadoutApi.class,loadoutManager);
  }
  @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args){
   if(!sender.hasPermission("aetherium.skills.admin")){sender.sendMessage("Sin permiso.");return true;}
