@@ -1,22 +1,59 @@
 name: AETHERIUM-CHARACTERS
-version: 0.5.0
+version: 0.6.0
 main: com.aetherium.characters.AetheriumCharactersPlugin
 api-version: '1.21'
 softdepend: [AetheriumCore]
 authors: [AETHERIUM]
-description: Progresión de personajes y proveedor autoritativo de rangos de aventurero.
+description: Sistema de razas, clases, árboles de habilidades, combate y perfiles de AETHERIUM.
 commands:
+  raza:
+    description: Consulta o selecciona tu raza.
+    usage: /raza [lista|info <id>|elegir <id>]
+  clase:
+    description: Consulta o selecciona tu clase.
+    usage: /clase [lista|info <id>|elegir <id>]
+  personaje:
+    description: Muestra tu configuración de personaje.
+    usage: /personaje
+  habilidad:
+    description: Consulta y activa habilidades del árbol de tu clase.
+    usage: /habilidad [info|menu|arbol|ranuras|especializar <id>|asignar <1-9> <id>|usar <1-9>]
   aerank:
     description: Consulta o administra el rango de aventurero.
     usage: /aerank [info|set <jugador> <rango>]
   aeperfil:
-    description: Consulta o administra el perfil extendido (pactos, títulos, rango, facción, gremio, dinero).
+    description: Consulta o administra el perfil extendido.
     usage: /aeperfil [jugador acción ...]
+  askill:
+    description: Administra las plantillas de habilidades AETHERIUM.
+    usage: /askill list|active|status|info|enable|disable|reload
+  ability:
+    description: Ejecuta técnicas marciales AETHERIUM.
+    usage: /ability <id|list|stamina>
+  partyability:
+    description: Ejecuta habilidades cooperativas de party.
+    usage: /partyability aura|technique
+  evolution:
+    description: Consulta y activa la habilidad de tu evolución.
+    usage: /evolution <info|choose|clear|skill>
+  spell:
+    description: Lanza hechizos AETHERIUM.
+    usage: /spell <id|list|mana>
+  skillbar:
+    description: Configura y usa ocho espacios de habilidades.
+    usage: /skillbar <list|set|clear|cast>
 permissions:
-  aetherium.characters.rank.admin:
-    description: Permite asignar rangos de aventurero.
-    default: op
-
   aetherium.characters.admin:
-    description: Permite administrar perfiles extendidos de jugadores.
+    default: op
+  aetherium.characters.select:
+    default: true
+  aetherium.characters.rank.admin:
+    default: op
+  aetherium.skills.admin:
+    default: op
+  aetherium.ability.all:
+    default: op
+  aetherium.spell.all:
+    default: op
+  aetherium.spell.support:
     default: op

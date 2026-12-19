@@ -1,0 +1,309 @@
+# AETHERIUM Spell Studio: 30 hechizos iniciales
+# Los hechizos se activan por permiso; no modifican bloques.
+settings:
+  max-particles-per-cast: 48
+  max-range: 14
+  allow-pvp: true
+  minimum-cooldown-ticks: 20
+spells:
+  lanza_astral:
+    name: "Lanza Astral"
+    school: arcano
+    shape: circle
+    effect: damage
+    power: 3
+    duration-seconds: 3
+    mana-cost: 10
+    cooldown-ticks: 60
+    enabled: true
+  orbe_de_mana:
+    name: "Orbe de Mana"
+    school: arcano
+    shape: spiral
+    effect: damage
+    power: 3
+    duration-seconds: 3
+    mana-cost: 13
+    cooldown-ticks: 80
+    enabled: true
+  espiral_arcana:
+    name: "Espiral Arcana"
+    school: arcano
+    shape: sphere
+    effect: damage
+    power: 3
+    duration-seconds: 3
+    mana-cost: 16
+    cooldown-ticks: 100
+    enabled: true
+  ruptura_runica:
+    name: "Ruptura Runica"
+    school: arcano
+    shape: burst
+    effect: damage
+    power: 3
+    duration-seconds: 3
+    mana-cost: 19
+    cooldown-ticks: 120
+    enabled: true
+  tormenta_de_mana:
+    name: "Tormenta de Mana"
+    school: arcano
+    shape: circle
+    effect: damage
+    power: 5
+    duration-seconds: 5
+    mana-cost: 22
+    cooldown-ticks: 140
+    enabled: true
+  flor_de_fuego:
+    name: "Flor de Fuego"
+    school: fuego
+    shape: circle
+    effect: damage
+    power: 3
+    duration-seconds: 3
+    mana-cost: 10
+    cooldown-ticks: 60
+    enabled: true
+  cometa_carmesi:
+    name: "Cometa Carmesi"
+    school: fuego
+    shape: spiral
+    effect: damage
+    power: 3
+    duration-seconds: 3
+    mana-cost: 13
+    cooldown-ticks: 80
+    enabled: true
+  anillo_igneo:
+    name: "Anillo Igneo"
+    school: fuego
+    shape: sphere
+    effect: damage
+    power: 3
+    duration-seconds: 3
+    mana-cost: 16
+    cooldown-ticks: 100
+    enabled: true
+  chispa_fenix:
+    name: "Chispa Fenix"
+    school: fuego
+    shape: burst
+    effect: damage
+    power: 3
+    duration-seconds: 3
+    mana-cost: 19
+    cooldown-ticks: 120
+    enabled: true
+  lluvia_de_brasas:
+    name: "Lluvia de Brasas"
+    school: fuego
+    shape: circle
+    effect: damage
+    power: 5
+    duration-seconds: 5
+    mana-cost: 22
+    cooldown-ticks: 140
+    enabled: true
+  prision_glacial:
+    name: "Prision Glacial"
+    school: hielo
+    shape: circle
+    effect: slow
+    power: 3
+    duration-seconds: 3
+    mana-cost: 10
+    cooldown-ticks: 60
+    enabled: true
+  agujas_de_escarcha:
+    name: "Agujas de Escarcha"
+    school: hielo
+    shape: spiral
+    effect: damage
+    power: 3
+    duration-seconds: 3
+    mana-cost: 13
+    cooldown-ticks: 80
+    enabled: true
+  aliento_invernal:
+    name: "Aliento Invernal"
+    school: hielo
+    shape: sphere
+    effect: slow
+    power: 3
+    duration-seconds: 3
+    mana-cost: 16
+    cooldown-ticks: 100
+    enabled: true
+  corona_helada:
+    name: "Corona Helada"
+    school: hielo
+    shape: burst
+    effect: shield
+    power: 3
+    duration-seconds: 3
+    mana-cost: 19
+    cooldown-ticks: 120
+    enabled: true
+  niebla_polar:
+    name: "Niebla Polar"
+    school: hielo
+    shape: circle
+    effect: slow
+    power: 5
+    duration-seconds: 5
+    mana-cost: 22
+    cooldown-ticks: 140
+    enabled: true
+  bendicion_celestial:
+    name: "Bendicion Celestial"
+    school: divino
+    shape: circle
+    effect: heal
+    power: 3
+    duration-seconds: 3
+    mana-cost: 10
+    cooldown-ticks: 60
+    enabled: true
+  loto_sanador:
+    name: "Loto Sanador"
+    school: divino
+    shape: spiral
+    effect: heal
+    power: 3
+    duration-seconds: 3
+    mana-cost: 13
+    cooldown-ticks: 80
+    enabled: true
+  juicio_celestial:
+    name: "Juicio Celestial"
+    school: divino
+    shape: sphere
+    effect: damage
+    power: 3
+    duration-seconds: 3
+    mana-cost: 16
+    cooldown-ticks: 100
+    enabled: true
+  halo_protector:
+    name: "Halo Protector"
+    school: divino
+    shape: burst
+    effect: shield
+    power: 3
+    duration-seconds: 3
+    mana-cost: 19
+    cooldown-ticks: 120
+    enabled: true
+  aurora_sagrada:
+    name: "Aurora Sagrada"
+    school: divino
+    shape: circle
+    effect: heal
+    power: 5
+    duration-seconds: 5
+    mana-cost: 22
+    cooldown-ticks: 140
+    enabled: true
+  jaula_de_sombras:
+    name: "Jaula de Sombras"
+    school: oscuro
+    shape: circle
+    effect: slow
+    power: 3
+    duration-seconds: 3
+    mana-cost: 10
+    cooldown-ticks: 60
+    enabled: true
+  paso_espectral:
+    name: "Paso Espectral"
+    school: oscuro
+    shape: spiral
+    effect: speed
+    power: 3
+    duration-seconds: 3
+    mana-cost: 13
+    cooldown-ticks: 80
+    enabled: true
+  lamento_umbrio:
+    name: "Lamento Umbrio"
+    school: oscuro
+    shape: sphere
+    effect: damage
+    power: 3
+    duration-seconds: 3
+    mana-cost: 16
+    cooldown-ticks: 100
+    enabled: true
+  sello_del_silencio:
+    name: "Sello del Silencio"
+    school: oscuro
+    shape: burst
+    effect: slow
+    power: 3
+    duration-seconds: 3
+    mana-cost: 19
+    cooldown-ticks: 120
+    enabled: true
+  eclipse_maldito:
+    name: "Eclipse Maldito"
+    school: oscuro
+    shape: circle
+    effect: damage
+    power: 5
+    duration-seconds: 5
+    mana-cost: 22
+    cooldown-ticks: 140
+    enabled: true
+  raices_vivas:
+    name: "Raices Vivas"
+    school: naturaleza
+    shape: circle
+    effect: slow
+    power: 3
+    duration-seconds: 3
+    mana-cost: 10
+    cooldown-ticks: 60
+    enabled: true
+  brote_sanador:
+    name: "Brote Sanador"
+    school: naturaleza
+    shape: spiral
+    effect: heal
+    power: 3
+    duration-seconds: 3
+    mana-cost: 13
+    cooldown-ticks: 80
+    enabled: true
+  esporas_del_bosque:
+    name: "Esporas del Bosque"
+    school: naturaleza
+    shape: sphere
+    effect: slow
+    power: 3
+    duration-seconds: 3
+    mana-cost: 16
+    cooldown-ticks: 100
+    enabled: true
+  espinas_del_roble:
+    name: "Espinas del Roble"
+    school: naturaleza
+    shape: burst
+    effect: damage
+    power: 3
+    duration-seconds: 3
+    mana-cost: 19
+    cooldown-ticks: 120
+    enabled: true
+  viento_de_primavera:
+    name: "Viento de Primavera"
+    school: naturaleza
+    shape: circle
+    effect: heal
+    power: 5
+    duration-seconds: 5
+    mana-cost: 22
+    cooldown-ticks: 140
+    enabled: true
+
