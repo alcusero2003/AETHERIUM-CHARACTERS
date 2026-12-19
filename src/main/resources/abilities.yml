@@ -43,7 +43,7 @@ abilities:
     duration-seconds: 6
     stamina-cost: 29
     cooldown-ticks: 155
-    enabled: true
+    enabled: false
   arquero_flecha_perforante:
     name: "Flecha Perforante"
     role: arquero
