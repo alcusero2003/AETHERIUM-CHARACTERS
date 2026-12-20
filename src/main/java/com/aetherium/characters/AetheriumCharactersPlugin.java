@@ -142,8 +142,11 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
     @Override public boolean setRace(UUID uuid, String raceId) {
         String id = normalize(raceId);
         if (!races.containsKey(id)) return false;
+        String previousRace = profiles.getString("players." + uuid + ".race", "");
         profiles.set("players." + uuid + ".race", id);
         saveProfiles();
+        Bukkit.getPluginManager().callEvent(new CharacterChangedEvent(
+                uuid, CharacterChangedEvent.ChangeType.RACE, previousRace, id));
         Player online = Bukkit.getPlayer(uuid);
         if (online != null) applyRaceBonuses(online);
         return true;
@@ -163,6 +166,8 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         }
         profiles.set(root + ".class", id);
         saveProfiles();
+        Bukkit.getPluginManager().callEvent(new CharacterChangedEvent(
+                uuid, CharacterChangedEvent.ChangeType.CLASS, previousClass, id));
         return true;
     }
 
