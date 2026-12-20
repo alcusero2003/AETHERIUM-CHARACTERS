@@ -5,6 +5,7 @@
 - CHARACTERS remains the authoritative owner of race, class, progression and character attributes.
 - This release adds **no commands, aliases, permissions, dependencies or listeners owned by other plugins**. Existing commands remain unchanged for backward compatibility.
 - Other Paper plugins should integrate through Bukkit's `ServicesManager` and the public `CharactersProvider` interface, not by copying CHARACTERS command handlers or editing its YAML files.
+- `CharactersProvider` exposes immutable race/class catalog snapshots and ID lookups through `getRaceCatalog()`, `getClassCatalog()`, `findRace()` and `findClass()`. Each `CharacterOption` includes a stable ID, display name, category, description, primary/secondary feature labels and a namespaced `visualKey` (`aetherium:characters/races/<id>` or `aetherium:characters/classes/<id>` by default).
 - Race/class changes publish `CharacterChangedEvent` after persistence. The event is synchronous and contains the player UUID, change type, previous ID and current ID.
 - Optional integrations must soft-depend on CHARACTERS or discover its service at runtime. If it is absent, they must continue operating independently.
 
