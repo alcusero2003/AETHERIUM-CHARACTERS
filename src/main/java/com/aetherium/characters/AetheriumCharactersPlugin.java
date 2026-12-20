@@ -1,6 +1,8 @@
 package com.aetherium.characters;
 
 import com.aetherium.characters.api.CharacterProfile;
+import com.aetherium.characters.api.CharacterOption;
+import com.aetherium.characters.api.CharacterChangedEvent;
 import com.aetherium.characters.api.CharacterAttributes;
 import com.aetherium.characters.api.CharactersProvider;
 import com.aetherium.characters.api.AdventurerRank;
@@ -104,7 +106,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         coreLink = AetheriumCoreLink.connect(this, "aetherium:characters");
         skillForgeModule = new SkillForgeModule(this);
         skillForgeModule.enable();
-        getLogger().info("AETHERIUM-CHARACTERS 0.6.0 activo: " + races.size() + " razas y " + classes.size() + " clases; rangos, perfiles y CORE registrados.");
+        getLogger().info("AETHERIUM-CHARACTERS 0.7.1 activo: " + races.size() + " razas y " + classes.size() + " clases; rangos, perfiles y CORE registrados.");
     }
 
     @Override public void onDisable() {
@@ -142,8 +144,11 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
     @Override public boolean setRace(UUID uuid, String raceId) {
         String id = normalize(raceId);
         if (!races.containsKey(id)) return false;
+        String previousRace = profiles.getString("players." + uuid + ".race", "");
         profiles.set("players." + uuid + ".race", id);
         saveProfiles();
+        Bukkit.getPluginManager().callEvent(new CharacterChangedEvent(
+                uuid, CharacterChangedEvent.ChangeType.RACE, previousRace, id));
         Player online = Bukkit.getPlayer(uuid);
         if (online != null) applyRaceBonuses(online);
         return true;
@@ -163,7 +168,53 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         }
         profiles.set(root + ".class", id);
         saveProfiles();
+        Bukkit.getPluginManager().callEvent(new CharacterChangedEvent(
+                uuid, CharacterChangedEvent.ChangeType.CLASS, previousClass, id));
         return true;
+    }
+
+    @Override public List<CharacterOption> getRaceCatalog() {
+        return catalogSnapshot(races, true);
+    }
+
+    @Override public List<CharacterOption> getClassCatalog() {
+        return catalogSnapshot(classes, false);
+    }
+
+    @Override public Optional<CharacterOption> findRace(String raceId) {
+        return findCatalogEntry(races, raceId, true);
+    }
+
+    @Override public Optional<CharacterOption> findClass(String classId) {
+        return findCatalogEntry(classes, classId, false);
+    }
+
+    private List<CharacterOption> catalogSnapshot(Map<String, ConfigurationSection> catalog, boolean race) {
+        return catalog.values().stream()
+                .map(section -> toCharacterOption(section, race))
+                .toList();
+    }
+
+    private Optional<CharacterOption> findCatalogEntry(
+            Map<String, ConfigurationSection> catalog, String rawId, boolean race) {
+        if (rawId == null || rawId.isBlank()) return Optional.empty();
+        ConfigurationSection section = catalog.get(normalize(rawId));
+        return section == null ? Optional.empty() : Optional.of(toCharacterOption(section, race));
+    }
+
+    private CharacterOption toCharacterOption(ConfigurationSection section, boolean race) {
+        String id = section.getString("id", "");
+        String type = race ? "races" : "classes";
+        String visualKey = section.getString("visual-key", "aetherium:characters/" + type + "/" + id);
+        return new CharacterOption(
+                id,
+                section.getString("name", id),
+                section.getString("category", ""),
+                section.getString("description", ""),
+                section.getString(race ? "bonus" : "active", ""),
+                section.getString("passive", ""),
+                visualKey
+        );
     }
 
     @Override public CharacterAttributes getAttributes(UUID uuid) {

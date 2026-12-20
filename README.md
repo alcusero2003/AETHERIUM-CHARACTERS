@@ -1,4 +1,4 @@
-# AETHERIUM-CHARACTERS 0.7.0
+# AETHERIUM-CHARACTERS 0.7.1
 
 Plugin Paper 1.21.4 / Java 21 para progresión de personajes.
 
@@ -39,3 +39,10 @@ Plugin Paper 1.21.4 / Java 21 para progresión de personajes.
 - `/aeperfil` para consultar o administrar el perfil extendido.
 
 Los datos se guardan por UUID. La autoridad de selección, progresión y combate permanece en Paper; el cliente solo recibe datos para mostrarlos.
+
+
+## Interoperability (0.7.1)
+
+- Public Bukkit `CharactersProvider` service remains the integration point for other plugins.
+- `CharacterChangedEvent` notifies adapters after a race or class change is saved.
+- No commands or aliases were added or renamed; client/resource-pack adapters are optional and must use unique namespaced channels. See [docs/INTEROPERABILITY.md](docs/INTEROPERABILITY.md).
