@@ -1,6 +1,7 @@
 package com.aetherium.characters;
 
 import com.aetherium.characters.api.CharacterProfile;
+import com.aetherium.characters.api.CharacterChangedEvent;
 import com.aetherium.characters.api.CharacterAttributes;
 import com.aetherium.characters.api.CharactersProvider;
 import com.aetherium.characters.api.AdventurerRank;
@@ -104,7 +105,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         coreLink = AetheriumCoreLink.connect(this, "aetherium:characters");
         skillForgeModule = new SkillForgeModule(this);
         skillForgeModule.enable();
-        getLogger().info("AETHERIUM-CHARACTERS 0.6.0 activo: " + races.size() + " razas y " + classes.size() + " clases; rangos, perfiles y CORE registrados.");
+        getLogger().info("AETHERIUM-CHARACTERS 0.7.1 activo: " + races.size() + " razas y " + classes.size() + " clases; rangos, perfiles y CORE registrados.");
     }
 
     @Override public void onDisable() {
