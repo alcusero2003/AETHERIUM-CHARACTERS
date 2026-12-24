@@ -28,7 +28,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin {
         if (getCommand("aerank") != null) getCommand("aerank").setExecutor(this::onRankCommand);
         new com.aetherium.characters.profile.PlayerProfileService(this).register();
         coreLink = AetheriumCoreLink.connect(this, "aetherium:characters");
-        getLogger().info("AETHERIUM-CHARACTERS 0.5.0 habilitado; API de rangos y perfiles extendidos registrados.");
+        getLogger().info("AETHERIUM-CHARACTERS 0.5.1 habilitado; perfiles v2 y consulta opcional de Economy AC registrados.");
     }
 
     @Override public void onDisable() {
