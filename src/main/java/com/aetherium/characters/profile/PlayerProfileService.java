@@ -93,8 +93,9 @@ public final class PlayerProfileService implements Listener, CommandExecutor {
                 List.copyOf(data.getStringList(path(id, "titles")))
         );
 
+        Object economyService = findEconomyService();
         Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-            BalanceSnapshot balance = readEconomyBalance(id);
+            BalanceSnapshot balance = readEconomyBalance(economyService, id);
             if (!plugin.isEnabled()) return;
             Bukkit.getScheduler().runTask(plugin, () -> {
                 if (player.isOnline()) sendSnapshot(player, snapshot, balance);
@@ -118,12 +119,24 @@ public final class PlayerProfileService implements Listener, CommandExecutor {
         return new CharacterSnapshot(raceName, className);
     }
 
-    private BalanceSnapshot readEconomyBalance(UUID playerId) {
+    /** Resolve the plugin/service on the server thread; only the SQLite read runs asynchronously. */
+    private Object findEconomyService() {
         Plugin economyPlugin = Bukkit.getPluginManager().getPlugin("AetheriumEconomy");
-        if (economyPlugin == null || !economyPlugin.isEnabled()) return BalanceSnapshot.unavailable();
+        if (economyPlugin == null || !economyPlugin.isEnabled()) return null;
         try {
-            Object service = economyPlugin.getClass().getMethod("economy").invoke(economyPlugin);
-            if (service == null) return BalanceSnapshot.unavailable();
+            return economyPlugin.getClass().getMethod("economy").invoke(economyPlugin);
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            if (economyWarningLogged.compareAndSet(false, true)) {
+                plugin.getLogger().warning("No se pudo conectar con la API de Economy AC: "
+                        + exception.getMessage());
+            }
+            return null;
+        }
+    }
+
+    private BalanceSnapshot readEconomyBalance(Object service, UUID playerId) {
+        if (service == null) return BalanceSnapshot.unavailable();
+        try {
             Method getBalance = service.getClass().getMethod("getBalance", UUID.class);
             Object result = getBalance.invoke(service, playerId);
             if (!(result instanceof Number amount)) return BalanceSnapshot.unavailable();
