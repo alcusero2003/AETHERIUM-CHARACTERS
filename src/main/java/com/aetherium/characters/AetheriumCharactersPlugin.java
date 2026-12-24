@@ -106,7 +106,7 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
         coreLink = AetheriumCoreLink.connect(this, "aetherium:characters");
         skillForgeModule = new SkillForgeModule(this);
         skillForgeModule.enable();
-        getLogger().info("AETHERIUM-CHARACTERS 0.7.1 activo: " + races.size() + " razas y " + classes.size() + " clases; rangos, perfiles y CORE registrados.");
+        getLogger().info("AETHERIUM-CHARACTERS 0.7.2 activo: " + races.size() + " razas y " + classes.size() + " clases; rangos, perfiles y CORE registrados.");
     }
 
     @Override public void onDisable() {
