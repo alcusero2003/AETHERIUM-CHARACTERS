@@ -1231,6 +1231,8 @@ public final class AetheriumCharactersPlugin extends JavaPlugin implements Chara
             try {
                 AdventurerRank rank = AdventurerRank.parse(args[2]);
                 ranks.set(target.getUniqueId(), rank);
+                Player onlineTarget = target.getPlayer();
+                if (onlineTarget != null && profileService != null) profileService.send(onlineTarget);
                 sender.sendMessage("§aRango de " + args[1] + " actualizado a §e" + rank.name() + "§a.");
             } catch (IllegalArgumentException ex) {
                 sender.sendMessage("§c" + ex.getMessage());
