@@ -1,5 +1,5 @@
 name: AETHERIUM-CHARACTERS
-version: 0.7.2
+version: 0.7.3
 main: com.aetherium.characters.AetheriumCharactersPlugin
 api-version: '1.21'
 softdepend: [AetheriumCore, AetheriumEconomy]

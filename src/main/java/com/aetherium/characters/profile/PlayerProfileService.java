@@ -1,6 +1,7 @@
 package com.aetherium.characters.profile;
 
 import com.aetherium.characters.api.CharacterOption;
+import com.aetherium.characters.api.AdventurerRankProvider;
 import com.aetherium.characters.api.CharacterProfile;
 import com.aetherium.characters.api.CharactersProvider;
 import java.io.ByteArrayOutputStream;
@@ -87,7 +88,7 @@ public final class PlayerProfileService implements Listener, CommandExecutor {
                 character.playerClass(),
                 data.getString(path(id, "pact.type"), ""),
                 data.getString(path(id, "pact.name"), ""),
-                data.getString(path(id, "rank"), ""),
+                readOfficialRank(id),
                 data.getString(path(id, "faction"), ""),
                 data.getString(path(id, "guild"), ""),
                 List.copyOf(data.getStringList(path(id, "titles")))
@@ -101,6 +102,12 @@ public final class PlayerProfileService implements Listener, CommandExecutor {
                 if (player.isOnline()) sendSnapshot(player, snapshot, balance);
             });
         });
+    }
+
+    /** The adventurer rank is owned only by CHARACTERS' authoritative rank provider. */
+    private String readOfficialRank(UUID playerId) {
+        AdventurerRankProvider provider = Bukkit.getServicesManager().load(AdventurerRankProvider.class);
+        return provider == null ? "" : safe(provider.rankOf(playerId));
     }
 
     private CharacterSnapshot readCharacter(UUID playerId) {
@@ -240,7 +247,12 @@ public final class PlayerProfileService implements Listener, CommandExecutor {
                 }
                 data.set(path(id, "titles"), titles);
             }
-            case "rango", "faccion", "gremio" ->
+            case "rango" -> {
+                sender.sendMessage("§cEl rango de aventurero no se edita desde el perfil.");
+                sender.sendMessage("§eUsa /aerank set <jugador> <F..MITICO> para cambiar el rango oficial.");
+                return true;
+            }
+            case "faccion", "gremio" ->
                     data.set(path(id, action), text.equalsIgnoreCase("quitar") ? null : text);
             case "dinero" -> {
                 sender.sendMessage("§eEl saldo oficial lo administra AETHERIUM Economy. Usa /saldo.");
@@ -265,7 +277,7 @@ public final class PlayerProfileService implements Listener, CommandExecutor {
                 + " §7Clase: §f" + valueOrDash(character.playerClass()));
         to.sendMessage("§7Pacto: §f" + data.getString(path(id, "pact.type"), "—")
                 + " " + data.getString(path(id, "pact.name"), ""));
-        to.sendMessage("§7Rango: §f" + data.getString(path(id, "rank"), "—")
+        to.sendMessage("§7Rango: §f" + valueOrDash(readOfficialRank(id))
                 + " §7Facción: §f" + data.getString(path(id, "faction"), "—")
                 + " §7Gremio: §f" + data.getString(path(id, "guild"), "—"));
         to.sendMessage("§7Dinero: §fConsulta /saldo (saldo oficial de Economy AC).");
