@@ -37,7 +37,7 @@ jobs:
       - name: Upload Paper plugin JAR
         uses: actions/upload-artifact@v4
         with:
-          name: AETHERIUM-CHARACTERS-0.7.2
+          name: AETHERIUM-CHARACTERS-0.7.3
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 30
