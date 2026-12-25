@@ -1,13 +1,20 @@
 package com.aetherium.characters.profile;
 
+import com.aetherium.characters.api.CharacterOption;
+import com.aetherium.characters.api.CharacterProfile;
+import com.aetherium.characters.api.CharactersProvider;
+import com.aetherium.characters.api.AdventurerRankProvider;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
@@ -18,16 +25,17 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Pact, titles, adventurer rank, faction, guild and money of each player.
- * The server owns the data; the client only displays it (protocol v1).
+ * Extended profile publisher. Race/class come from the authoritative CHARACTERS API,
+ * while AC balance comes from AETHERIUM-ECONOMY-AC. The client is read-only.
  */
 public final class PlayerProfileService implements Listener, CommandExecutor {
     public static final String PROFILE = "aetherium:player_profile";
     public static final String REQUEST = "aetherium:player_profile_request";
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
     private static final List<String> PACTS = List.of("DEIDAD", "DEMONIO", "OLVIDADO", "CONSTELACION",
             "ESPIRITU", "BESTIA_MITICA", "BESTIA_LEGENDARIA");
     private static final List<String> TITLES = List.of("NOBLE", "MILITAR", "LOGRO");
@@ -37,6 +45,7 @@ public final class PlayerProfileService implements Listener, CommandExecutor {
     private final File file;
     private final YamlConfiguration data;
     private final java.util.Map<UUID, Long> lastRequest = new java.util.HashMap<>();
+    private final AtomicBoolean economyWarningLogged = new AtomicBoolean();
 
     public PlayerProfileService(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -70,23 +79,98 @@ public final class PlayerProfileService implements Listener, CommandExecutor {
         return id + "." + key;
     }
 
+    /** Snapshot character/profile data on the server thread, query SQLite asynchronously, then send. */
     public void send(Player player) {
         UUID id = player.getUniqueId();
+        CharacterSnapshot character = readCharacter(id);
+        ProfileSnapshot snapshot = new ProfileSnapshot(
+                character.race(),
+                character.playerClass(),
+                data.getString(path(id, "pact.type"), ""),
+                data.getString(path(id, "pact.name"), ""),
+                officialRank(id),
+                data.getString(path(id, "faction"), ""),
+                data.getString(path(id, "guild"), ""),
+                List.copyOf(data.getStringList(path(id, "titles")))
+        );
+
+        Object economyService = findEconomyService();
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            BalanceSnapshot balance = readEconomyBalance(economyService, id);
+            if (!plugin.isEnabled()) return;
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (player.isOnline()) sendSnapshot(player, snapshot, balance);
+            });
+        });
+    }
+
+    private CharacterSnapshot readCharacter(UUID playerId) {
+        CharactersProvider provider = plugin instanceof CharactersProvider characters
+                ? characters : Bukkit.getServicesManager().load(CharactersProvider.class);
+        if (provider == null) return CharacterSnapshot.empty();
+        CharacterProfile profile = provider.getProfile(playerId).orElse(null);
+        if (profile == null) return CharacterSnapshot.empty();
+
+        String raceId = safe(profile.raceId());
+        String classId = safe(profile.classId());
+        String raceName = provider.findRace(raceId)
+                .map(CharacterOption::name).orElse(raceId);
+        String className = provider.findClass(classId)
+                .map(CharacterOption::name).orElse(classId);
+        return new CharacterSnapshot(raceName, className);
+    }
+
+    /** Resolve the plugin/service on the server thread; only the SQLite read runs asynchronously. */
+    private Object findEconomyService() {
+        Plugin economyPlugin = Bukkit.getPluginManager().getPlugin("AetheriumEconomy");
+        if (economyPlugin == null || !economyPlugin.isEnabled()) return null;
+        try {
+            return economyPlugin.getClass().getMethod("economy").invoke(economyPlugin);
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            if (economyWarningLogged.compareAndSet(false, true)) {
+                plugin.getLogger().warning("No se pudo conectar con la API de Economy AC: "
+                        + exception.getMessage());
+            }
+            return null;
+        }
+    }
+
+    private BalanceSnapshot readEconomyBalance(Object service, UUID playerId) {
+        if (service == null) return BalanceSnapshot.unavailable();
+        try {
+            Method getBalance = service.getClass().getMethod("getBalance", UUID.class);
+            Object result = getBalance.invoke(service, playerId);
+            if (!(result instanceof Number amount)) return BalanceSnapshot.unavailable();
+            return new BalanceSnapshot(true, amount.longValue());
+        } catch (ReflectiveOperationException | RuntimeException exception) {
+            if (economyWarningLogged.compareAndSet(false, true)) {
+                Throwable cause = exception instanceof InvocationTargetException invocation
+                        && invocation.getCause() != null ? invocation.getCause() : exception;
+                plugin.getLogger().warning("No se pudo consultar el saldo oficial de Economy AC: "
+                        + cause.getMessage());
+            }
+            return BalanceSnapshot.unavailable();
+        }
+    }
+
+    private void sendSnapshot(Player player, ProfileSnapshot profile, BalanceSnapshot balance) {
         try {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             DataOutputStream out = new DataOutputStream(bytes);
             out.writeByte(VERSION);
-            out.writeUTF(data.getString(path(id, "pact.type"), ""));
-            out.writeUTF(data.getString(path(id, "pact.name"), ""));
-            out.writeUTF(data.getString(path(id, "rank"), ""));
-            out.writeUTF(data.getString(path(id, "faction"), ""));
-            out.writeUTF(data.getString(path(id, "guild"), ""));
-            out.writeDouble(data.getDouble(path(id, "money"), 0));
-            List<String> titles = data.getStringList(path(id, "titles"));
-            int count = Math.min(titles.size(), 12);
+            out.writeUTF(profile.race());
+            out.writeUTF(profile.playerClass());
+            out.writeUTF(profile.pactType());
+            out.writeUTF(profile.pactName());
+            out.writeUTF(profile.rank());
+            out.writeUTF(profile.faction());
+            out.writeUTF(profile.guild());
+            out.writeBoolean(balance.available());
+            out.writeLong(balance.amount());
+            int count = Math.min(profile.titles().size(), 12);
             out.writeByte(count);
             for (int i = 0; i < count; i++) {
-                String[] parts = titles.get(i).split("\\|", 2);
+                String[] parts = profile.titles().get(i).split("\\|", 2);
                 out.writeUTF(parts[0]);
                 out.writeUTF(parts.length > 1 ? parts[1] : "");
             }
@@ -94,6 +178,10 @@ public final class PlayerProfileService implements Listener, CommandExecutor {
         } catch (IOException ignored) {
             // A memory buffer does not fail.
         }
+    }
+
+    private static String safe(String value) {
+        return value == null ? "" : value;
     }
 
     private void save() {
@@ -115,7 +203,7 @@ public final class PlayerProfileService implements Listener, CommandExecutor {
             return true;
         }
         if (args.length < 2) {
-            sender.sendMessage("§e/aeperfil <jugador> <ver|pacto|titulo|rango|faccion|gremio|dinero> ...");
+            sender.sendMessage("§e/aeperfil <jugador> <ver|pacto|titulo|rango|faccion|gremio> ...");
             return true;
         }
         OfflinePlayer target = Bukkit.getOfflinePlayerIfCached(args[0]);
@@ -153,14 +241,16 @@ public final class PlayerProfileService implements Listener, CommandExecutor {
                 }
                 data.set(path(id, "titles"), titles);
             }
-            case "rango", "faccion", "gremio" -> data.set(path(id, action), text.equalsIgnoreCase("quitar") ? null : text);
+            case "rango" -> {
+                sender.sendMessage("§eEl rango de aventurero es oficial y no se edita desde el perfil.");
+                sender.sendMessage("§7Usa: /aerank set <jugador> <F..MITICO>");
+                return true;
+            }
+            case "faccion", "gremio" ->
+                    data.set(path(id, action), text.equalsIgnoreCase("quitar") ? null : text);
             case "dinero" -> {
-                try {
-                    data.set(path(id, "money"), Double.parseDouble(text));
-                } catch (NumberFormatException exception) {
-                    sender.sendMessage("§cCantidad no válida.");
-                    return true;
-                }
+                sender.sendMessage("§eEl saldo oficial lo administra AETHERIUM Economy. Usa /saldo.");
+                return true;
             }
             default -> {
                 sender.sendMessage("§cAcción desconocida.");
@@ -173,13 +263,37 @@ public final class PlayerProfileService implements Listener, CommandExecutor {
         return true;
     }
 
-    private void summary(CommandSender to, Player p) {
-        UUID id = p.getUniqueId();
-        to.sendMessage("§6Perfil de " + p.getName());
-        to.sendMessage("§7Pacto: §f" + data.getString(path(id, "pact.type"), "—") + " " + data.getString(path(id, "pact.name"), ""));
-        to.sendMessage("§7Rango: §f" + data.getString(path(id, "rank"), "—") + " §7Facción: §f" + data.getString(path(id, "faction"), "—")
+    private void summary(CommandSender to, Player player) {
+        UUID id = player.getUniqueId();
+        CharacterSnapshot character = readCharacter(id);
+        to.sendMessage("§6Perfil de " + player.getName());
+        to.sendMessage("§7Raza: §f" + valueOrDash(character.race())
+                + " §7Clase: §f" + valueOrDash(character.playerClass()));
+        to.sendMessage("§7Pacto: §f" + data.getString(path(id, "pact.type"), "—")
+                + " " + data.getString(path(id, "pact.name"), ""));
+        to.sendMessage("§7Rango: §f" + valueOrDash(officialRank(id))
+                + " §7Facción: §f" + data.getString(path(id, "faction"), "—")
                 + " §7Gremio: §f" + data.getString(path(id, "guild"), "—"));
-        to.sendMessage("§7Dinero: §f" + data.getDouble(path(id, "money"), 0));
+        to.sendMessage("§7Dinero: §fConsulta /saldo (saldo oficial de Economy AC).");
         to.sendMessage("§7Títulos: §f" + data.getStringList(path(id, "titles")));
+    }
+
+    /** Always reads the server-authoritative adventurer rank; legacy profile-extra.yml values are ignored. */
+    private String officialRank(UUID playerId) {
+        AdventurerRankProvider provider = Bukkit.getServicesManager().load(AdventurerRankProvider.class);
+        return provider == null ? "" : safe(provider.rankOf(playerId));
+    }
+
+    private static String valueOrDash(String value) {
+        return value == null || value.isBlank() ? "—" : value;
+    }
+
+    private record CharacterSnapshot(String race, String playerClass) {
+        static CharacterSnapshot empty() { return new CharacterSnapshot("", ""); }
+    }
+    private record ProfileSnapshot(String race, String playerClass, String pactType, String pactName,
+                                   String rank, String faction, String guild, List<String> titles) { }
+    private record BalanceSnapshot(boolean available, long amount) {
+        static BalanceSnapshot unavailable() { return new BalanceSnapshot(false, 0L); }
     }
 }

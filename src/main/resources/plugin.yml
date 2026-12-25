@@ -1,8 +1,8 @@
 name: AETHERIUM-CHARACTERS
-version: 0.7.1
+version: 0.7.2
 main: com.aetherium.characters.AetheriumCharactersPlugin
 api-version: '1.21'
-softdepend: [AetheriumCore]
+softdepend: [AetheriumCore, AetheriumEconomy]
 authors: [AETHERIUM]
 description: Sistema de razas, clases, árboles de habilidades, combate y perfiles de AETHERIUM.
 commands:
