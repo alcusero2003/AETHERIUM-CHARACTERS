@@ -3,6 +3,7 @@ package com.aetherium.characters.profile;
 import com.aetherium.characters.api.CharacterOption;
 import com.aetherium.characters.api.CharacterProfile;
 import com.aetherium.characters.api.CharactersProvider;
+import com.aetherium.characters.api.AdventurerRankProvider;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -87,7 +88,7 @@ public final class PlayerProfileService implements Listener, CommandExecutor {
                 character.playerClass(),
                 data.getString(path(id, "pact.type"), ""),
                 data.getString(path(id, "pact.name"), ""),
-                data.getString(path(id, "rank"), ""),
+                officialRank(id),
                 data.getString(path(id, "faction"), ""),
                 data.getString(path(id, "guild"), ""),
                 List.copyOf(data.getStringList(path(id, "titles")))
@@ -240,7 +241,12 @@ public final class PlayerProfileService implements Listener, CommandExecutor {
                 }
                 data.set(path(id, "titles"), titles);
             }
-            case "rango", "faccion", "gremio" ->
+            case "rango" -> {
+                sender.sendMessage("§eEl rango de aventurero es oficial y no se edita desde el perfil.");
+                sender.sendMessage("§7Usa: /aerank set <jugador> <F..MITICO>");
+                return true;
+            }
+            case "faccion", "gremio" ->
                     data.set(path(id, action), text.equalsIgnoreCase("quitar") ? null : text);
             case "dinero" -> {
                 sender.sendMessage("§eEl saldo oficial lo administra AETHERIUM Economy. Usa /saldo.");
@@ -265,11 +271,17 @@ public final class PlayerProfileService implements Listener, CommandExecutor {
                 + " §7Clase: §f" + valueOrDash(character.playerClass()));
         to.sendMessage("§7Pacto: §f" + data.getString(path(id, "pact.type"), "—")
                 + " " + data.getString(path(id, "pact.name"), ""));
-        to.sendMessage("§7Rango: §f" + data.getString(path(id, "rank"), "—")
+        to.sendMessage("§7Rango: §f" + valueOrDash(officialRank(id))
                 + " §7Facción: §f" + data.getString(path(id, "faction"), "—")
                 + " §7Gremio: §f" + data.getString(path(id, "guild"), "—"));
         to.sendMessage("§7Dinero: §fConsulta /saldo (saldo oficial de Economy AC).");
         to.sendMessage("§7Títulos: §f" + data.getStringList(path(id, "titles")));
+    }
+
+    /** Always reads the server-authoritative adventurer rank; legacy profile-extra.yml values are ignored. */
+    private String officialRank(UUID playerId) {
+        AdventurerRankProvider provider = Bukkit.getServicesManager().load(AdventurerRankProvider.class);
+        return provider == null ? "" : safe(provider.rankOf(playerId));
     }
 
     private static String valueOrDash(String value) {
